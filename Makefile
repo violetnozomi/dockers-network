@@ -1,4 +1,4 @@
-.PHONY: check-env generate build test test-race integration-test clean
+.PHONY: check-env generate build test test-controlplane test-race integration-test clean
 
 bpf_outputs := internal/bpf/probe_x86_bpfel.go internal/bpf/probe_x86_bpfel.o
 sources := $(wildcard cmd/collector/*.go internal/collector/*.go internal/event/*.go) internal/bpf/generate.go $(bpf_outputs)
@@ -19,8 +19,11 @@ bin/sandbox-net: Makefile go.mod go.sum $(sources)
 	mkdir -p bin
 	CGO_ENABLED=0 go build -buildvcs=false -trimpath -o $@ ./cmd/collector
 
-test: $(bpf_outputs)
+test: $(bpf_outputs) test-controlplane
 	go test ./...
+
+test-controlplane:
+	python3 -m unittest discover -s tests/controlplane -v
 
 test-race: $(bpf_outputs)
 	go test -race ./...

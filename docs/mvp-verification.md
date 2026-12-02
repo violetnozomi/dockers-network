@@ -20,3 +20,9 @@ sudo ./scripts/test-lifecycle.sh --output-dir artifacts/lifecycle-run
 mkdir -p artifacts
 sudo python3 tests/integration/benchmark.py --collector bin/sandbox-net --output artifacts/benchmark.json
 ```
+
+## 证据服务与只读工具
+
+- Python 测试覆盖事件重放与冲突、持久化后重新打开、并发写入、Pod 删除与 IP 重用、时钟误差、watch 中断、CRI 归因、观测质量、缺失证据、按时间窗查询和清理。[服务测试](../tests/controlplane/test_evidence.py)
+- 本机 HTTP 实验经命令行上报进程重放同一条拒绝事件两次，服务持久化一条。只读工具经真实 HTTP 和本机固定模型响应调用两轮，最终只可引用已存证据。另有越权参数、虚构引用和调用上限测试。外部模型供应商未实测。[协议测试](../tests/controlplane/test_roundtrip.py) · [输入与重试边界](../tests/controlplane/test_delivery.py)
+- SQLite 写入实测为 4 个并发客户端、每轮新写 200 条再重放 200 条，共三轮。单机回环新写约 742–817 请求/秒，重放约 2240–2462 请求/秒。依赖版本、CPU 时间、内存与每轮结果见[原始记录](results/mvp/evidence-wal-benchmark.json)。

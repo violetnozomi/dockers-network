@@ -1,2 +1,5 @@
 /bin/
 /artifacts/
+__pycache__/
+*.py[cod]
+.ruff_cache/

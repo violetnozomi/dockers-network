@@ -1,0 +1,56 @@
+{
+  "started": "2026-12-02T16:01:10.669026+00:00",
+  "kernel": "7.0.0-38-generic",
+  "python": "3.13.12",
+  "sqlite": "3.51.1",
+  "writers": 4,
+  "events_per_phase": 200,
+  "transport": "loopback HTTP/1.0",
+  "trials": [
+    {
+      "insert": {
+        "seconds": 0.2697,
+        "requests_per_second": 741.6,
+        "server_cpu_seconds": 0.1644,
+        "server_peak_rss_kib": 20456
+      },
+      "replay": {
+        "seconds": 0.0893,
+        "requests_per_second": 2240.0,
+        "server_cpu_seconds": 0.1399,
+        "server_peak_rss_kib": 20456
+      },
+      "persisted_events": 200
+    },
+    {
+      "insert": {
+        "seconds": 0.2447,
+        "requests_per_second": 817.3,
+        "server_cpu_seconds": 0.1726,
+        "server_peak_rss_kib": 20468
+      },
+      "replay": {
+        "seconds": 0.0876,
+        "requests_per_second": 2284.0,
+        "server_cpu_seconds": 0.1322,
+        "server_peak_rss_kib": 20724
+      },
+      "persisted_events": 200
+    },
+    {
+      "insert": {
+        "seconds": 0.2449,
+        "requests_per_second": 816.8,
+        "server_cpu_seconds": 0.1574,
+        "server_peak_rss_kib": 20300
+      },
+      "replay": {
+        "seconds": 0.0812,
+        "requests_per_second": 2461.9,
+        "server_cpu_seconds": 0.133,
+        "server_peak_rss_kib": 20556
+      },
+      "persisted_events": 200
+    }
+  ]
+}
