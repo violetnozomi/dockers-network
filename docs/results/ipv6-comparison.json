@@ -1,0 +1,33 @@
+{
+  "kernel": "7.0.0-38-generic",
+  "retina_commit": "fd99e74551745ed141c5a9808814d1fca82d0e12",
+  "retina_raw": "Retina IPv6 src=2000:: dst=2000:: sport=27946 dport=26946",
+  "sandbox_net_event": {
+    "event_type": "tcp_retransmit",
+    "source": "tcp/tcp_retransmit_skb",
+    "timestamp": "2026-12-02T05:34:18.155024026Z",
+    "boot_timestamp_ns": 14001522748,
+    "src_ip": "2001:db8:4a7a:5d56:9abc:def0:1111:2345",
+    "dst_ip": "2001:db8:4a7a:5d56:abcd:ef01:2222:6789",
+    "src_port": 27946,
+    "dst_port": 26946,
+    "protocol": "TCP",
+    "tcp_state": "SYN_SENT",
+    "phase": "handshake",
+    "tcp_flags": [
+      "SYN"
+    ],
+    "address_family": "IPv6",
+    "node": "sandbox-net-vm"
+  },
+  "llvm_helper_113_last_three_lengths_original": [
+    1,
+    1,
+    1
+  ],
+  "llvm_helper_113_last_three_lengths_candidate": [
+    16,
+    16,
+    1
+  ]
+}

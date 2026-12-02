@@ -1,0 +1,24 @@
+go version go1.24.13 linux/amd64
+go test ./...
+?   	sandbox-net/cmd/collector	[no test files]
+?   	sandbox-net/internal/bpf	[no test files]
+ok  	sandbox-net/internal/collector	0.003s
+ok  	sandbox-net/internal/event	0.003s
+go test -race ./...
+?   	sandbox-net/cmd/collector	[no test files]
+?   	sandbox-net/internal/bpf	[no test files]
+ok  	sandbox-net/internal/collector	1.017s
+ok  	sandbox-net/internal/event	1.008s
+all modules verified
+=== RUN   TestOverloadAndDrain
+    collector_test.go:133: input=3 perf_lost=5 queue_drop=1 emitted=2
+--- PASS: TestOverloadAndDrain (0.00s)
+PASS
+ok  	sandbox-net/internal/collector	0.001s
+goos: linux
+goarch: amd64
+pkg: sandbox-net/internal/collector
+cpu: Intel(R) Core(TM) i9-14900K
+BenchmarkPipeline-32    	    1042	   1170487 ns/op	    854347 events/s
+PASS
+ok  	sandbox-net/internal/collector	1.338s
