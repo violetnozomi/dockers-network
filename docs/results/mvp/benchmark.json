@@ -5,19 +5,19 @@
   "trials": [
     {
       "without_collector": {
-        "transfer_seconds": 0.02820082700000004,
-        "payload_MiB_s": 70.91990600133809,
-        "session_wall_seconds": 0.4881211599999995
+        "transfer_seconds": 0.026853558000000888,
+        "payload_MiB_s": 74.47802633825782,
+        "session_wall_seconds": 0.7683409410000008
       },
       "with_collector": {
-        "transfer_seconds": 0.015791648000000436,
-        "payload_MiB_s": 126.64922622388397,
-        "session_wall_seconds": 0.5479229839999995,
-        "collector_cpu_seconds": 0.030000000000000027,
-        "peak_rss_kib": 59072,
+        "transfer_seconds": 0.02043652899999948,
+        "payload_MiB_s": 97.8639768034998,
+        "session_wall_seconds": 0.6836285810000007,
+        "collector_cpu_seconds": 0.029999999999999805,
+        "peak_rss_kib": 59080,
         "shutdown": {
           "signal": "SIGTERM",
-          "seconds": 0.16918135700000114,
+          "seconds": 0.12214847799999973,
           "stats": {
             "read_samples": 12,
             "perf_lost_samples": 0,
@@ -28,10 +28,10 @@
             "helper_output_failures": 0,
             "field_read_failures": 0,
             "node": "benchmark-node",
-            "boot_id": "691f31cc-d194-42ea-abbf-504a014b85c2",
-            "collector_session": "00a53383-d64b-4533-a6c4-fd47b29e5bfb",
-            "started_at": "2026-12-02T15:55:17.006790437Z",
-            "ended_at": "2026-12-02T15:55:17.580349156Z",
+            "boot_id": "1d9513bf-61c2-4bb3-acaf-cbef2d8a76e0",
+            "collector_session": "b0f89d09-0aa4-4af8-a20d-6e798499237c",
+            "started_at": "2026-12-02T16:19:27.098265166Z",
+            "ended_at": "2026-12-02T16:19:27.809307213Z",
             "by_source": {
               "sock/inet_sock_set_state": {
                 "read_samples": 12,
@@ -77,14 +77,91 @@
     },
     {
       "with_collector": {
-        "transfer_seconds": 0.009206651000001287,
-        "payload_MiB_s": 217.23425814660732,
-        "session_wall_seconds": 0.431624385000001,
+        "transfer_seconds": 0.020902087999999708,
+        "payload_MiB_s": 95.68422063862845,
+        "session_wall_seconds": 0.6172700589999991,
+        "collector_cpu_seconds": 0.010000000000000009,
+        "peak_rss_kib": 59192,
+        "shutdown": {
+          "signal": "SIGTERM",
+          "seconds": 0.11785875400000023,
+          "stats": {
+            "read_samples": 12,
+            "perf_lost_samples": 0,
+            "queue_drops": 0,
+            "decode_errors": 0,
+            "output_events": 12,
+            "output_errors": 0,
+            "helper_output_failures": 0,
+            "field_read_failures": 0,
+            "node": "benchmark-node",
+            "boot_id": "1d9513bf-61c2-4bb3-acaf-cbef2d8a76e0",
+            "collector_session": "f672b797-1d32-47dd-8f79-3f878bd3a722",
+            "started_at": "2026-12-02T16:19:29.358799451Z",
+            "ended_at": "2026-12-02T16:19:29.993563173Z",
+            "by_source": {
+              "sock/inet_sock_set_state": {
+                "read_samples": 12,
+                "perf_lost_samples": 0,
+                "queue_drops": 0,
+                "decode_errors": 0,
+                "output_events": 12,
+                "output_errors": 0,
+                "helper_output_failures": 0,
+                "field_read_failures": 0,
+                "identity_read_failures": 0,
+                "read_errors": 0,
+                "flush_completed": true
+              },
+              "tcp/tcp_retransmit_skb": {
+                "read_samples": 0,
+                "perf_lost_samples": 0,
+                "queue_drops": 0,
+                "decode_errors": 0,
+                "output_events": 0,
+                "output_errors": 0,
+                "helper_output_failures": 0,
+                "field_read_failures": 0,
+                "identity_read_failures": 0,
+                "read_errors": 0,
+                "flush_completed": true
+              }
+            },
+            "tracker": {
+              "capacity": 8192,
+              "ttl_ns": 86400000000000,
+              "resident_at_stop": 0,
+              "handshakes_pending_at_stop": 0,
+              "expired_at_stop": 0,
+              "map_write_failures": 0,
+              "expired_on_access": 0,
+              "state_discontinuities": 0,
+              "replaced_at_new_open": 0
+            }
+          }
+        }
+      },
+      "without_collector": {
+        "transfer_seconds": 0.019888035000001025,
+        "payload_MiB_s": 100.56297668421726,
+        "session_wall_seconds": 0.6104672059999992
+      }
+    },
+    {
+      "without_collector": {
+        "transfer_seconds": 0.019566576999999086,
+        "payload_MiB_s": 102.21511918002282,
+        "session_wall_seconds": 0.6071071000000003
+      },
+      "with_collector": {
+        "transfer_seconds": 0.012017395999997404,
+        "payload_MiB_s": 166.42540530414675,
+        "session_wall_seconds": 0.638858030999998,
         "collector_cpu_seconds": 0.020000000000000018,
-        "peak_rss_kib": 59100,
+        "peak_rss_kib": 59216,
         "shutdown": {
           "signal": "SIGTERM",
-          "seconds": 0.11676407500000074,
+          "seconds": 0.11810201699999823,
           "stats": {
             "read_samples": 12,
             "perf_lost_samples": 0,
@@ -95,87 +172,10 @@
             "helper_output_failures": 0,
             "field_read_failures": 0,
             "node": "benchmark-node",
-            "boot_id": "691f31cc-d194-42ea-abbf-504a014b85c2",
-            "collector_session": "7439b0ab-0ac7-4682-ae0c-5d19efc2577b",
-            "started_at": "2026-12-02T15:55:18.649007642Z",
-            "ended_at": "2026-12-02T15:55:19.104642782Z",
-            "by_source": {
-              "sock/inet_sock_set_state": {
-                "read_samples": 12,
-                "perf_lost_samples": 0,
-                "queue_drops": 0,
-                "decode_errors": 0,
-                "output_events": 12,
-                "output_errors": 0,
-                "helper_output_failures": 0,
-                "field_read_failures": 0,
-                "identity_read_failures": 0,
-                "read_errors": 0,
-                "flush_completed": true
-              },
-              "tcp/tcp_retransmit_skb": {
-                "read_samples": 0,
-                "perf_lost_samples": 0,
-                "queue_drops": 0,
-                "decode_errors": 0,
-                "output_events": 0,
-                "output_errors": 0,
-                "helper_output_failures": 0,
-                "field_read_failures": 0,
-                "identity_read_failures": 0,
-                "read_errors": 0,
-                "flush_completed": true
-              }
-            },
-            "tracker": {
-              "capacity": 8192,
-              "ttl_ns": 86400000000000,
-              "resident_at_stop": 0,
-              "handshakes_pending_at_stop": 0,
-              "expired_at_stop": 0,
-              "map_write_failures": 0,
-              "expired_on_access": 0,
-              "state_discontinuities": 0,
-              "replaced_at_new_open": 0
-            }
-          }
-        }
-      },
-      "without_collector": {
-        "transfer_seconds": 0.00930840500000052,
-        "payload_MiB_s": 214.8595812064353,
-        "session_wall_seconds": 0.34741226299999894
-      }
-    },
-    {
-      "without_collector": {
-        "transfer_seconds": 0.008691281000000828,
-        "payload_MiB_s": 230.11567569841654,
-        "session_wall_seconds": 0.3439568049999995
-      },
-      "with_collector": {
-        "transfer_seconds": 0.009521982000000762,
-        "payload_MiB_s": 210.04030463403944,
-        "session_wall_seconds": 0.36279065800000154,
-        "collector_cpu_seconds": 0.0,
-        "peak_rss_kib": 59168,
-        "shutdown": {
-          "signal": "SIGTERM",
-          "seconds": 0.11665076300000088,
-          "stats": {
-            "read_samples": 12,
-            "perf_lost_samples": 0,
-            "queue_drops": 0,
-            "decode_errors": 0,
-            "output_events": 12,
-            "output_errors": 0,
-            "helper_output_failures": 0,
-            "field_read_failures": 0,
-            "node": "benchmark-node",
-            "boot_id": "691f31cc-d194-42ea-abbf-504a014b85c2",
-            "collector_session": "01f72fb0-ca20-4ce9-b3b0-9cbf71a0f114",
-            "started_at": "2026-12-02T15:55:20.827440511Z",
-            "ended_at": "2026-12-02T15:55:21.203978276Z",
+            "boot_id": "1d9513bf-61c2-4bb3-acaf-cbef2d8a76e0",
+            "collector_session": "6181c95e-a911-48d6-9ba0-46884c790407",
+            "started_at": "2026-12-02T16:19:32.831770342Z",
+            "ended_at": "2026-12-02T16:19:33.480062787Z",
             "by_source": {
               "sock/inet_sock_set_state": {
                 "read_samples": 12,
@@ -220,5 +220,8 @@
       }
     }
   ],
-  "environment": "QEMU TCG x86_64, 2 vCPU, 768 MiB, no external NIC"
+  "environment": "QEMU TCG x86_64, 2 vCPU, 768 MiB, no external NIC",
+  "collector_sha256": "29c581703a3e30efc1a0ea6e8c749c3fd1cc72333d7f96b292f909d847df999e",
+  "probe_sha256": "5d4e32599458ae9662e02b3006c198212e4412c480a775bde960d2f27be09941",
+  "tested_commit": "8bf40de08060b2c81a38a34931a3ddfdef0f595c"
 }
