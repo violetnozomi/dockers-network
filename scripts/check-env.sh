@@ -24,8 +24,10 @@ check 'Clang BPF target and libbpf headers' bash -c '
     "$2" -target bpfel -x c -I"$inc" -I"/usr/include/$(gcc -print-multiarch)" -c -o /dev/null -
 ' _ "${BPF_INCLUDE:-/usr/include}" "${BPF2GO_CC:-clang}"
 check 'kernel BTF' test -r /sys/kernel/btf/vmlinux
-tracepoint=events/tcp/tcp_retransmit_skb/id
-check 'readable tracepoint in tracefs' bash -c 'test -r "/sys/kernel/tracing/$1" || test -r "/sys/kernel/debug/tracing/$1"' _ "$tracepoint"
+for point in tcp/tcp_retransmit_skb sock/inet_sock_set_state; do
+    check "readable tracepoint $point" bash -c 'test -r "/sys/kernel/tracing/events/$1/id" || test -r "/sys/kernel/debug/tracing/events/$1/id"' _ "$point"
+done
+check 'readable node boot ID' test -r /proc/sys/kernel/random/boot_id
 check 'capabilities for tracing and the namespace lab' python3 - <<'PY'
 import re
 caps = int(re.search(r"^CapEff:\s*(\w+)", open("/proc/self/status").read(), re.M)[1], 16)

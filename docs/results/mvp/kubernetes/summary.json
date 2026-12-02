@@ -1,0 +1,189 @@
+{
+  "context": "kind-sandbox-net-lab-0cf0c2e5",
+  "namespace": "sandbox-net-task-0cf0c2e5",
+  "runs": [
+    {
+      "run_id": "run-d899fd517a734d8e8d946e6030800a24",
+      "pod_uid": "fc0963e1-4833-46f7-b63e-b5202abab32d",
+      "pod_ip": "10.244.1.27",
+      "node": "sandbox-net-lab-0cf0c2e5-worker",
+      "mode": "tcp",
+      "target": "pod",
+      "outcome": "success",
+      "bound_netns": true,
+      "after_delete": true,
+      "window": {
+        "start": "2026-12-02T16:02:18.077112Z",
+        "end": "2026-12-02T16:02:24.422677Z"
+      },
+      "result_event_id": "fc0963e1-4833-46f7-b63e-b5202abab32d-2",
+      "pod_name": "probe-demo",
+      "placement": "same",
+      "confirmed_kernel_events": 5,
+      "timeline_event_ids": [
+        "fc0963e1-4833-46f7-b63e-b5202abab32d-netns",
+        "fc0963e1-4833-46f7-b63e-b5202abab32d-1",
+        "21163a8c78bdad49eb1418b36a3e251737ea1d0371883143594b234ab32c93ca",
+        "45db422c4efbfdb266e595f011f9491c29f47f5d661458c6051b0a4758019984",
+        "fc0963e1-4833-46f7-b63e-b5202abab32d-2",
+        "d94fbe919f8493a6cac2ca0dd7f6c9aa95a897921f06fad0ed4358146e273c19",
+        "fc0963e1-4833-46f7-b63e-b5202abab32d-3",
+        "a10479087fdcf0b5712ed56c4f1c7260b4af9ab9cf97d821d62aea39bf714790",
+        "c6f740a838e3eae7af81ee6ae2b7c9320a223a6b3286d88b685a158eb0b0d70a"
+      ],
+      "deletion_observed_at": "2026-12-02T16:02:24.519355Z"
+    },
+    {
+      "run_id": "run-d8d3abe55d01403da4e03927376728dc",
+      "pod_uid": "9ac07bd1-ae37-4341-b662-e3be97cce387",
+      "pod_ip": "10.244.0.13",
+      "node": "sandbox-net-lab-0cf0c2e5-control-plane",
+      "mode": "http",
+      "target": "pod",
+      "outcome": "success",
+      "bound_netns": true,
+      "after_delete": true,
+      "window": {
+        "start": "2026-12-02T16:02:24.585773Z",
+        "end": "2026-12-02T16:02:30.590866Z"
+      },
+      "result_event_id": "9ac07bd1-ae37-4341-b662-e3be97cce387-2",
+      "pod_name": "probe-demo",
+      "placement": "cross",
+      "confirmed_kernel_events": 0,
+      "timeline_event_ids": [
+        "9ac07bd1-ae37-4341-b662-e3be97cce387-netns",
+        "9ac07bd1-ae37-4341-b662-e3be97cce387-1",
+        "9ac07bd1-ae37-4341-b662-e3be97cce387-2",
+        "9ac07bd1-ae37-4341-b662-e3be97cce387-3"
+      ],
+      "deletion_observed_at": "2026-12-02T16:02:30.676173Z"
+    },
+    {
+      "run_id": "run-e797091e1035493f85f3e1593e2f75f5",
+      "pod_uid": "b677421e-a930-454d-94fb-acdff906c9c0",
+      "pod_ip": "10.244.0.14",
+      "node": "sandbox-net-lab-0cf0c2e5-control-plane",
+      "mode": "http",
+      "target": "service",
+      "outcome": "success",
+      "bound_netns": true,
+      "after_delete": true,
+      "window": {
+        "start": "2026-12-02T16:02:30.734128Z",
+        "end": "2026-12-02T16:02:37.662034Z"
+      },
+      "result_event_id": "b677421e-a930-454d-94fb-acdff906c9c0-2",
+      "pod_name": "probe-demo",
+      "placement": "cross",
+      "confirmed_kernel_events": 0,
+      "timeline_event_ids": [
+        "b677421e-a930-454d-94fb-acdff906c9c0-netns",
+        "b677421e-a930-454d-94fb-acdff906c9c0-1",
+        "b677421e-a930-454d-94fb-acdff906c9c0-2",
+        "b677421e-a930-454d-94fb-acdff906c9c0-3"
+      ],
+      "deletion_observed_at": "2026-12-02T16:02:37.750523Z"
+    },
+    {
+      "run_id": "run-75d1a69cd0b043d9bfcc052ecfd2b604",
+      "pod_uid": "b2dc156d-8f01-42b6-8adb-6a9507c13beb",
+      "pod_ip": "10.244.1.28",
+      "node": "sandbox-net-lab-0cf0c2e5-worker",
+      "mode": "refused",
+      "target": "pod",
+      "outcome": "refused",
+      "bound_netns": true,
+      "after_delete": true,
+      "window": {
+        "start": "2026-12-02T16:02:37.809243Z",
+        "end": "2026-12-02T16:02:44.492247Z"
+      },
+      "result_event_id": "b2dc156d-8f01-42b6-8adb-6a9507c13beb-2",
+      "pod_name": "probe-demo",
+      "placement": "same",
+      "confirmed_kernel_events": 2,
+      "timeline_event_ids": [
+        "b2dc156d-8f01-42b6-8adb-6a9507c13beb-netns",
+        "b2dc156d-8f01-42b6-8adb-6a9507c13beb-1",
+        "3a4a81cd809b1e4ead29446515aae63c0ad65b83a50181cd174b78e8ee014896",
+        "3e5b072a7fc42870da6fef805b95ae01d9b9af418333779c02c518c4353e701c",
+        "b2dc156d-8f01-42b6-8adb-6a9507c13beb-2",
+        "b2dc156d-8f01-42b6-8adb-6a9507c13beb-3"
+      ],
+      "deletion_observed_at": "2026-12-02T16:02:44.566201Z"
+    },
+    {
+      "run_id": "run-125be592c1e2489b9c93e88b088651a5",
+      "pod_uid": "253d2c71-fb7a-4588-be3b-aeaf7ca40c61",
+      "pod_ip": "10.244.0.15",
+      "node": "sandbox-net-lab-0cf0c2e5-control-plane",
+      "mode": "dns",
+      "target": "service",
+      "outcome": "success",
+      "bound_netns": true,
+      "after_delete": true,
+      "window": {
+        "start": "2026-12-02T16:02:44.625998Z",
+        "end": "2026-12-02T16:02:50.523172Z"
+      },
+      "result_event_id": "253d2c71-fb7a-4588-be3b-aeaf7ca40c61-2",
+      "pod_name": "probe-demo",
+      "placement": "cross",
+      "confirmed_kernel_events": 0,
+      "timeline_event_ids": [
+        "253d2c71-fb7a-4588-be3b-aeaf7ca40c61-netns",
+        "253d2c71-fb7a-4588-be3b-aeaf7ca40c61-1",
+        "253d2c71-fb7a-4588-be3b-aeaf7ca40c61-2",
+        "253d2c71-fb7a-4588-be3b-aeaf7ca40c61-3"
+      ],
+      "deletion_observed_at": "2026-12-02T16:02:50.606470Z"
+    },
+    {
+      "run_id": "run-ffa241239b314f9fab77f9e51380c183",
+      "pod_uid": "c5fb7840-45e8-484c-9745-519cfd7129c6",
+      "pod_ip": "10.244.1.39",
+      "node": "sandbox-net-lab-0cf0c2e5-worker",
+      "mode": "timeout",
+      "target": "pod",
+      "outcome": "timeout",
+      "bound_netns": true,
+      "after_delete": true,
+      "window": {
+        "start": "2026-12-02T16:07:12.559887Z",
+        "end": "2026-12-02T16:07:21.633220Z"
+      },
+      "result_event_id": "c5fb7840-45e8-484c-9745-519cfd7129c6-2",
+      "pod_name": "probe-f9e51380c183",
+      "placement": "same",
+      "confirmed_kernel_events": 4,
+      "timeline_event_ids": [
+        "c5fb7840-45e8-484c-9745-519cfd7129c6-netns",
+        "c5fb7840-45e8-484c-9745-519cfd7129c6-netem",
+        "c5fb7840-45e8-484c-9745-519cfd7129c6-1",
+        "db4de2832d400da9b01fcc0a666a10a57cb10d75a25b1cd6d7edf505901a2321",
+        "aee06f3163b42a20710c79b0ec251cf81aa7d403adfcedbd7a5c35bbb4982653",
+        "b7380d8dc5e1595c6ceaa85c32e49bf02124878d9e9564eb134e0ea9cea4ad3b",
+        "016a98fb19dfe016dce4b4b27784c95580b6cf8a1132783f8a075f998dff80c2",
+        "c5fb7840-45e8-484c-9745-519cfd7129c6-2",
+        "c5fb7840-45e8-484c-9745-519cfd7129c6-3"
+      ],
+      "deletion_observed_at": "2026-12-02T16:07:21.733959Z"
+    }
+  ],
+  "utc_run_dates": [
+    "2026-12-02"
+  ],
+  "kernel": "7.0.0-38-generic",
+  "kind": "v0.27.0",
+  "kubernetes": "v1.32.2",
+  "containerd": "2.0.2",
+  "cni": "kindnet (ptp + host-local + portmap, IPv4)",
+  "mtu": 1500,
+  "nodes": {
+    "control-plane": "172.18.0.2",
+    "worker": "172.18.0.3"
+  },
+  "shared_kernel": true,
+  "observed_node": "sandbox-net-lab-0cf0c2e5-worker"
+}

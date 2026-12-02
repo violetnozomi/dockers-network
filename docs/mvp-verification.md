@@ -40,3 +40,19 @@ sudo python3 tests/integration/benchmark.py --collector bin/sandbox-net --output
 | 非常规报文解析 | 在该内核通过 BPF 程序测试入口送入固定 IPv6 报文，验证完整地址和端口匹配、分片、扩展头及截断计数。这项输入由测试构造。 |
 
 本轮保存 78 条内核包头记录。四个观察实例均报告已刷新，perf 通知丢失和辅助函数失败均为 0。命令、清理范围及复现方式见[路径实验](packet-path.md)。
+
+## 按任务注入故障、删除与回查
+
+两节点 kindnet 集群各自有独立网络命名空间，共享一个宿主内核。实验在一个代表节点挂载全内核跟踪点，避免把重复观测说成两个独立内核的确认。以下使用 Kubernetes 返回的 Pod UID、实际 socket 错误、记录时间窗及运行时绑定逐项核对。[六轮任务摘要](results/mvp/kubernetes/summary.json)
+
+| 验收 | 实际证据 |
+|---|---|
+| 同节点、跨节点和名称解析 | 六个不同 run ID 覆盖同节点 TCP、跨节点 Pod IP HTTP、Service HTTP、无监听端口、DNS、受控超时。任务 Pod 删除后按原窗口再次查询。 |
+| 明确区分拒绝和超时 | 拒绝任务收到真实 `ECONNREFUSED`。另一次在任务 Pod 的 `eth0` 上只对测试目的 IP 与端口注入丢包，应用在 3 秒超时。该 run 的 2 条握手重传、2 条状态事件由短时 CRI 绑定确认到 Pod；实验收据记录计数从 0 到 3 并撤销规则。[拒绝](results/mvp/kubernetes/refused.json) · [超时原始时间线和删除后查询](results/mvp/kubernetes/timeout.json) |
+| 重建同名 Pod，真实复用 IP | 248 个已完成的短任务驱动分配器自然轮转。两个先后使用 `10.244.1.33` 的同名 Pod 有不同 UID，第一个被拒绝，第二个连接成功，各自的原始证据 ID 可分别回查。[分配器、UID 和查询结果](results/mvp/kubernetes/ip-reuse.json) |
+| 元数据中断与恢复 | 停止监视器后有 5 条内核事件记为 `metadata_gap`。重新列表后保存旧 UID 的删除和新 UID 的快照。[实际间断](results/mvp/kubernetes/watch-gap.json) |
+| 故障实验中断清理 | 在目标队列已装好时给任务执行器发送 SIGTERM，实测退出码 143，队列恢复为 `noqueue`，随后任务 Pod 被删除。[信号与队列序列](results/mvp/kubernetes/sigterm.json) |
+
+证据服务使用单副本和持久卷，容器运行时的限时绑定确认到 Pod 级。在生产网络、多物理机时钟漂移、持续高负载、主动安全策略和真实外部模型服务上的表现需要单独验证。
+
+随后从新的私有 state 再执行了一次 `make demo`。程序自行构建镜像、创建两节点集群、运行六项任务并按原 run ID 完成删除后回查，退出码为 0。结束时核对两个节点容器、私有 kubeconfig、凭据及本次外置节点存储均已清理。[一键入口运行记录](results/mvp/kubernetes/clean-demo.json)

@@ -1,0 +1,114 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: evidence-data}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 256Mi}}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: pod-inventory}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 32Mi}}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: pod-watch-client}
+data:
+  config: |
+    apiVersion: v1
+    kind: Config
+    clusters:
+      - name: local
+        cluster:
+          server: https://kubernetes.default.svc
+          certificate-authority: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    users:
+      - name: watcher
+        user: {tokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token}
+    contexts:
+      - name: list-watch
+        context: {cluster: local, user: watcher}
+    current-context: list-watch
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: pod-watcher}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: evidence}
+spec:
+  type: ClusterIP
+  selector: {app: evidence}
+  ports: [{name: https, port: 8443, targetPort: 8443}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: evidence}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: evidence}}
+  template:
+    metadata: {labels: {app: evidence}}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: api
+          image: sandbox-net:mvp-v1
+          imagePullPolicy: IfNotPresent
+          command: [python3, -m, controlplane.server, --db, /data/evidence.sqlite, --host, 0.0.0.0, --port, '8443', --max-db-mib, '128', --tls-cert, /tls/tls.crt, --tls-key, /tls/tls.key]
+          env:
+            - name: SANDBOX_NET_INGEST_TOKEN
+              valueFrom: {secretKeyRef: {name: evidence-writer, key: token}}
+            - name: SANDBOX_NET_READ_TOKEN
+              valueFrom: {secretKeyRef: {name: evidence-reader, key: token}}
+          readinessProbe: {httpGet: {path: /healthz, port: 8443, scheme: HTTPS}, periodSeconds: 2}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: tls, mountPath: /tls, readOnly: true}
+      volumes:
+        - {name: data, persistentVolumeClaim: {claimName: evidence-data}}
+        - {name: tls, secret: {secretName: evidence-tls, defaultMode: 288}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pod-watcher}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: pod-watcher}}
+  template:
+    metadata: {labels: {app: pod-watcher}}
+    spec:
+      serviceAccountName: pod-watcher
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: watch
+          image: sandbox-net:mvp-v1
+          imagePullPolicy: IfNotPresent
+          command: [python3, -m, controlplane.watch, --ready-file, /tmp/watch-ready]
+          readinessProbe: {exec: {command: [test, -f, /tmp/watch-ready]}, periodSeconds: 2}
+          env:
+            - {name: KUBECONFIG, value: /kube/config}
+            - name: WATCH_NAMESPACE
+              valueFrom: {configMapKeyRef: {name: sandbox-settings, key: namespace}}
+            - {name: SANDBOX_NET_URL, value: 'https://evidence.sandbox-net-system.svc:8443'}
+            - {name: SANDBOX_NET_CA, value: /ca/ca.crt}
+            - name: SANDBOX_NET_TOKEN
+              valueFrom: {secretKeyRef: {name: evidence-writer, key: token}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: kube, mountPath: /kube, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+            - {name: ca, mountPath: /ca, readOnly: true}
+      volumes:
+        - {name: data, persistentVolumeClaim: {claimName: pod-inventory}}
+        - {name: kube, configMap: {name: pod-watch-client}}
+        - {name: tmp, emptyDir: {sizeLimit: 16Mi}}
+        - {name: ca, configMap: {name: evidence-ca}}

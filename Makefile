@@ -1,4 +1,4 @@
-.PHONY: check-env generate build test test-controlplane test-race integration-test integration-lifecycle integration-path clean
+.PHONY: check-env generate build test test-controlplane test-race integration-test integration-lifecycle integration-path image demo clean
 
 bpf_outputs := internal/bpf/probe_x86_bpfel.go internal/bpf/probe_x86_bpfel.o
 sources := $(wildcard cmd/collector/*.go internal/collector/*.go internal/event/*.go) internal/bpf/generate.go $(bpf_outputs)
@@ -46,6 +46,15 @@ integration-lifecycle: bin/sandbox-net
 export CONTEXT RESULTS PATH_IMAGE
 integration-path: bin/path-observer
 	python3 tests/integration/path_cluster.py --context "$$CONTEXT" --output-dir "$${RESULTS:-artifacts/path-run}" --image "$${PATH_IMAGE:-docker.io/library/python:3.12-slim}"
+
+image: $(bpf_outputs) $(path_outputs)
+	python3 scripts/cluster_lab.py build
+
+export LAB_STATE LAB_STORAGE
+demo: image
+	@set -- demo --state "$${LAB_STATE:-artifacts/demo-run}"; \
+	if [ -n "$$LAB_STORAGE" ]; then set -- "$$@" --node-storage "$$LAB_STORAGE"; fi; \
+	python3 scripts/cluster_lab.py "$$@"
 
 clean:
 	rm -f bin/sandbox-net bin/path-observer

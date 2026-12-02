@@ -1,0 +1,104 @@
+{
+  "command": "make demo LAB_STATE=<private state> LAB_STORAGE=<dedicated directory>",
+  "cluster": "sandbox-net-lab-d25582f7",
+  "runs": [
+    {
+      "run_id": "run-19ae028d48e54c59919ace631025f124",
+      "mode": "http",
+      "target": "pod",
+      "placement": "cross",
+      "start": "2026-12-02T16:11:40.473927Z",
+      "end": "2026-12-02T16:11:47.372534Z",
+      "pod_uid": "2bd0cac0-a085-4a6c-b3b2-7efbdc6a572c",
+      "outcome": "success",
+      "post_delete_run": "run-19ae028d48e54c59919ace631025f124",
+      "identity_counts": {
+        "binding_record": 1,
+        "task_reported": 3
+      }
+    },
+    {
+      "run_id": "run-a4faf848a7e0410fae69144b97c8a5f7",
+      "mode": "tcp",
+      "target": "pod",
+      "placement": "same",
+      "start": "2026-12-02T16:11:34.442639Z",
+      "end": "2026-12-02T16:11:40.313873Z",
+      "pod_uid": "2c036291-9c0c-49ca-8226-b30f28bb3f7c",
+      "outcome": "success",
+      "post_delete_run": "run-a4faf848a7e0410fae69144b97c8a5f7",
+      "identity_counts": {
+        "binding_record": 1,
+        "task_reported": 3,
+        "confirmed": 5
+      }
+    },
+    {
+      "run_id": "run-ad2dcfa950ac42a195a40edcf12beea0",
+      "mode": "timeout",
+      "target": "pod",
+      "placement": "same",
+      "start": "2026-12-02T16:12:07.669363Z",
+      "end": "2026-12-02T16:12:18.386259Z",
+      "pod_uid": "da964a0b-7aa4-4dd4-b637-defbd1c34226",
+      "outcome": "timeout",
+      "post_delete_run": "run-ad2dcfa950ac42a195a40edcf12beea0",
+      "identity_counts": {
+        "binding_record": 1,
+        "experiment_record": 1,
+        "task_reported": 3,
+        "confirmed": 4
+      }
+    },
+    {
+      "run_id": "run-c903196a016e48b9b33184fcf9997752",
+      "mode": "http",
+      "target": "service",
+      "placement": "cross",
+      "start": "2026-12-02T16:11:47.518067Z",
+      "end": "2026-12-02T16:11:54.434360Z",
+      "pod_uid": "13c22a4e-c071-4cc9-b39b-c83419a54a52",
+      "outcome": "success",
+      "post_delete_run": "run-c903196a016e48b9b33184fcf9997752",
+      "identity_counts": {
+        "binding_record": 1,
+        "task_reported": 3
+      }
+    },
+    {
+      "run_id": "run-e5e2a0314f1e45d19d96a8135a7f1659",
+      "mode": "dns",
+      "target": "service",
+      "placement": "cross",
+      "start": "2026-12-02T16:12:00.617615Z",
+      "end": "2026-12-02T16:12:07.514948Z",
+      "pod_uid": "9f08410a-6e04-4aa9-8fc7-aa7cb1611399",
+      "outcome": "success",
+      "post_delete_run": "run-e5e2a0314f1e45d19d96a8135a7f1659",
+      "identity_counts": {
+        "binding_record": 1,
+        "task_reported": 3
+      }
+    },
+    {
+      "run_id": "run-e94053c21f9d4bef91ca88c65f7ead94",
+      "mode": "refused",
+      "target": "pod",
+      "placement": "same",
+      "start": "2026-12-02T16:11:54.578909Z",
+      "end": "2026-12-02T16:12:00.471310Z",
+      "pod_uid": "cbcc2f3e-721a-4ce6-a0a4-5bdd9eb1d3d8",
+      "outcome": "refused",
+      "post_delete_run": "run-e94053c21f9d4bef91ca88c65f7ead94",
+      "identity_counts": {
+        "binding_record": 1,
+        "task_reported": 3,
+        "confirmed": 2
+      }
+    }
+  ],
+  "kubeconfig_removed": true,
+  "private_credentials_removed": true,
+  "kind_nodes_removed": true,
+  "external_node_storage_clean": true
+}

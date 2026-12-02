@@ -1,0 +1,26 @@
+{
+  "pod_uid": "8ad98dde-8169-4e14-9bff-162a8eafdbf2",
+  "run_id": "run-bb015f77e9e4467aa12197b69ce2ccef",
+  "netns_inode": 4026533808,
+  "signal": "SIGTERM",
+  "runner_exit": 143,
+  "qdisc_sequence": [
+    [
+      "noqueue"
+    ],
+    [
+      "prio"
+    ],
+    [
+      "prio",
+      "netem"
+    ],
+    [
+      "noqueue"
+    ],
+    [
+      "interface_gone"
+    ]
+  ],
+  "pod_deleted": true
+}
