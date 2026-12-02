@@ -31,3 +31,8 @@ make integration-path CONTEXT="kind-$LAB_CLUSTER" RESULTS=artifacts/new-path-run
 ```
 
 报告保存实际 CNI 配置、节点路由、Pod 两端 ifindex、底层设备、MTU 和观测点。kindnet 的本次路径使用点对点 veth 和节点间路由。遇到有 bridge 或 VXLAN 的拓扑时，脚本根据设备类型和实际路由在相应设备增加内层观测点。进入隧道后，底层 UDP 头与内层的 TCP 五元组分别解释。
+
+
+`make integration-path` 同时运行受限于本次命名空间的真实 Pod List/Watch。它将采集结果写入临时证据服务，按 run ID 查询，删除 Pod，再核对同一时间窗的证据集合。归档的两节点验证中，两次查询返回相同的 98 个证据 ID，包含 NAT 快照和横跨两个节点的接口观测。[删除回查](results/mvp/flannel/task-history/task-query.json)
+
+要复现底层 VXLAN（虚拟可扩展局域网）帧与内层 TCP 的对应关系，可运行 `make integration-flannel LAB_STORAGE=/path/to/private-scratch RESULTS=artifacts/new-flannel-run`。它在新建、独占的集群内使用固定版本的 Flannel。离线资产和设备条件见[Flannel 实验](flannel.md)。

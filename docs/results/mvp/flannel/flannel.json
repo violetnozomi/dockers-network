@@ -1,0 +1,36 @@
+{
+  "kind_image": "kindest/node:v1.32.2@sha256:f226345927d7e348497136874b6d207e0b32cc52154ad8323129352923a3142f",
+  "flannel": "v0.25.7",
+  "manifest_sha256": "d7d56fcd6e1dd58dc8927cf075dc77c426c27687c1197c3e8dfcfb3f4d50e6f4",
+  "image_configs": {
+    "docker.io/flannel/flannel:v0.25.7": "bc5476d21c449d3e2cbb24f101c2bc92570cc0bdfead7fa387f8375be9160026",
+    "docker.io/flannel/flannel-cni-plugin:v1.5.1-flannel2": "962fd97b50f9c6693b3e1ff4786c5643eef5eefafca5f43d3240ae8b87cbac2e"
+  },
+  "nodes": {
+    "sandbox-net-lab-flan-d68715e7-control-plane": {
+      "uid": "5cd64d3b-9cb5-4592-8b0a-e8eb04bb8781",
+      "flannel_annotations": {
+        "flannel.alpha.coreos.com/backend-data": "{\"VNI\":1,\"VtepMAC\":\"86:a0:59:98:ed:99\"}",
+        "flannel.alpha.coreos.com/backend-type": "vxlan",
+        "flannel.alpha.coreos.com/kube-subnet-manager": "true",
+        "flannel.alpha.coreos.com/public-ip": "172.18.0.3"
+      },
+      "pod_cidr": "10.244.0.0/24",
+      "bridge_netfilter_sysctl_present": false
+    },
+    "sandbox-net-lab-flan-d68715e7-worker": {
+      "uid": "b2c94e2e-4d56-4708-9e3e-7e2dcc8cf014",
+      "flannel_annotations": {
+        "flannel.alpha.coreos.com/backend-data": "{\"VNI\":1,\"VtepMAC\":\"86:d5:a6:99:21:b8\"}",
+        "flannel.alpha.coreos.com/backend-type": "vxlan",
+        "flannel.alpha.coreos.com/kube-subnet-manager": "true",
+        "flannel.alpha.coreos.com/public-ip": "172.18.0.2"
+      },
+      "pod_cidr": "10.244.1.0/24",
+      "bridge_netfilter_sysctl_present": false
+    }
+  },
+  "kube_context": "kind-sandbox-net-lab-flan-d68715e7",
+  "matched_outer_packets": 33,
+  "cluster_and_docker_network_removed": true
+}

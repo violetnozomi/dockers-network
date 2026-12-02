@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<conntrack>
+<flow><meta direction="original"><layer3 protonum="2" protoname="ipv4"><src>10.244.0.3</src><dst>10.96.248.165</dst></layer3><layer4 protonum="6" protoname="tcp"><sport>26338</sport><dport>18180</dport></layer4></meta><meta direction="reply"><layer3 protonum="2" protoname="ipv4"><src>10.244.1.7</src><dst>10.244.0.3</dst></layer3><layer4 protonum="6" protoname="tcp"><sport>18180</sport><dport>26338</dport></layer4></meta><meta direction="independent"><state>TIME_WAIT</state><timeout>119</timeout><mark>0</mark><use>2</use><id>1440920504</id><assured/></meta></flow>

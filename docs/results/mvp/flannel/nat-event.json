@@ -1,0 +1,30 @@
+{
+  "src_ip": "10.244.0.2",
+  "src_port": 28776,
+  "dst_ip": "10.96.112.154",
+  "dst_port": 18180,
+  "protocol": "TCP",
+  "original": {
+    "src_ip": "10.244.0.2",
+    "dst_ip": "10.96.112.154",
+    "src_port": 28776,
+    "dst_port": 18180,
+    "protocol": "tcp"
+  },
+  "reply": {
+    "src_ip": "10.244.1.2",
+    "dst_ip": "10.244.0.2",
+    "src_port": 18180,
+    "dst_port": 28776,
+    "protocol": "tcp"
+  },
+  "event_type": "conntrack_observation",
+  "source": "netfilter/conntrack_get",
+  "timestamp": "2026-12-02T16:15:48.910777+00:00",
+  "boot_timestamp_ns": 3246444407478904,
+  "node": "sandbox-net-lab-flan-d68715e7-control-plane",
+  "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+  "observer_netns": 4026533373,
+  "translated": true,
+  "event_id": "df46b14b93cda1641d83438660b63a104a01e3ed14fa1c661130c71675c805e0"
+}

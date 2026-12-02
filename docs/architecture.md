@@ -121,6 +121,8 @@ UTC 通过一次启动时校准获得，保留原始启动时间能独立检查�
 
 按节点、接口和端口选择的路径探针是独立的可执行程序。其 72 字节记录解释为 `packet_observation`。观测点以节点、启动 ID、接口网络命名空间、ifindex 和方向标识；同方向的完整端点、TCP seq/ack、标志及数据长度用于查找匹配记录。此处的接口命名空间与 socket 所属的命名空间分别保存。精确五元组的 conntrack 快照独立保存 original/reply，再核对地址转换前后的报文。[路径与 NAT](packet-path.md) · [读取 conntrack](../controlplane/nat.py)
 
+在两节点 Flannel VXLAN 实验中，实际路由跨越两侧 veth、`cni0` 和 `flannel.1`，底层 `eth0` 上另外观测到 UDP 封装。内层 TCP 和外层隧道分开记录，再按已观察到的序列核对。另一次在同时运行真实 Pod Watch 的实验里，将包头与 NAT 快照写入证据服务，删除任务 Pod 后按同一时间窗回查，并保存了各观测点的证据 ID。[Flannel 复现与证据](flannel.md) · [删除后的实际查询](results/mvp/flannel/task-history/task-query.json)
+
 ## 证据服务、历史与诊断
 
 ```text

@@ -1,4 +1,4 @@
-.PHONY: check-env generate build test test-controlplane test-race integration-test integration-lifecycle integration-path image demo clean
+.PHONY: check-env generate build test test-controlplane test-race integration-test integration-lifecycle integration-path integration-flannel image demo clean
 
 bpf_outputs := internal/bpf/probe_x86_bpfel.go internal/bpf/probe_x86_bpfel.o
 sources := $(wildcard cmd/collector/*.go internal/collector/*.go internal/event/*.go) internal/bpf/generate.go $(bpf_outputs)
@@ -45,7 +45,13 @@ integration-lifecycle: bin/sandbox-net
 # CONTEXT 必须是操作人明确提供的独占 kind 集群；结果目录必须不存在。
 export CONTEXT RESULTS PATH_IMAGE
 integration-path: bin/path-observer
-	python3 tests/integration/path_cluster.py --context "$$CONTEXT" --output-dir "$${RESULTS:-artifacts/path-run}" --image "$${PATH_IMAGE:-docker.io/library/python:3.12-slim}"
+	python3 tests/integration/path_cluster.py --context "$$CONTEXT" --output-dir "$${RESULTS:-artifacts/path-run}" --image "$${PATH_IMAGE:-docker.io/library/python:3.12-slim}" --task-evidence
+
+export FLANNEL_ASSETS
+integration-flannel: bin/path-observer
+	@set -- --scratch-parent "$${LAB_STORAGE:?set LAB_STORAGE to a private scratch filesystem}" --output-dir "$${RESULTS:-artifacts/flannel-run}"; \
+	if [ -n "$$FLANNEL_ASSETS" ]; then set -- "$$@" --assets "$$FLANNEL_ASSETS"; fi; \
+	python3 scripts/flannel_lab.py "$$@"
 
 image: $(bpf_outputs) $(path_outputs)
 	python3 scripts/cluster_lab.py build

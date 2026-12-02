@@ -56,3 +56,13 @@ sudo python3 tests/integration/benchmark.py --collector bin/sandbox-net --output
 证据服务使用单副本和持久卷，容器运行时的限时绑定确认到 Pod 级。在生产网络、多物理机时钟漂移、持续高负载、主动安全策略和真实外部模型服务上的表现需要单独验证。
 
 随后从新的私有 state 再执行了一次 `make demo`。程序自行构建镜像、创建两节点集群、运行六项任务并按原 run ID 完成删除后回查，退出码为 0。结束时核对两个节点容器、私有 kubeconfig、凭据及本次外置节点存储均已清理。[一键入口运行记录](results/mvp/kubernetes/clean-demo.json)
+
+## 两节点 Flannel VXLAN
+
+在独立的 Kubernetes v1.32.2 / Flannel v0.25.7 集群执行了同节点和跨节点通信、握手故障、拒绝、恢复与 Service DNAT。源和目标节点上的宿主 veth、网桥 `cni0`、隧道口 `flannel.1` 的 MTU 为 1450，底层 `eth0` 为 1500。主轮保存 200 条 TC 内层观测，另有 33 条底层 UDP 8472、VNI 1 的实测包头可用内层端点及 TCP 序列号核对。受控故障队列报告 3 次丢弃。Service 转换前后捕获的 SYN 序号为 `3765797821`。[复现和原始拓扑](flannel.md) · [外层样本](results/mvp/flannel/vxlan-outer.jsonl)
+
+在同集群的另一个独立命名空间，以真实 Pod Watch 记录身份，写入 206 条 TC 观测及确切的 NAT 快照。删除源 Pod 后按同一 run ID 与 UTC 窗口回查，返回相同的 98 个身份相关证据 ID，这次查询没有截断。返回的跨节点候选路径包含两边的 veth、网桥和隧道设备。地址与时间得到的任务归属在本轮保持候选等级。[按任务回查的原始结果](results/mvp/flannel/task-history/task-query.json)
+
+## 构建与检查
+
+`make generate` 实际重新生成了两个 eBPF 目标文件及其 Go 绑定，`make build` 编译两个节点命令。Go 单测、竞争检测及 `go vet ./...` 通过；`make test` 还运行了 39 个 Python 测试。普通宿主账号执行 `make check-env` 时编译条件及内核类型信息通过，读取 tracefs 和挂载探针所需的权限项返回非零。实际挂载验证在上述隔离虚拟机和实验节点中完成。

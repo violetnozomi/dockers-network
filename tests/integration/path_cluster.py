@@ -18,6 +18,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from controlplane.nat import parse_conntrack
+from path_evidence import observe_tasks, check_queries
 
 PORT = 18180
 IMAGE = "docker.io/library/python:3.12-slim"
@@ -103,6 +104,11 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--context", required=True)
     p.add_argument(
+        "--task-evidence",
+        action="store_true",
+        help="watch real Pods and verify scoped path and NAT queries after deletion",
+    )
+    p.add_argument(
         "--image",
         default=IMAGE,
         help="local kind image tag; the pinned amd64 image ID is verified",
@@ -169,6 +175,11 @@ def main():
             kub, "delete", "ns", ns, "--wait=true", "--timeout=90s", timeout=100
         )
         tmp = Path(cleanup.enter_context(tempfile.TemporaryDirectory()))
+        evidence = (
+            cleanup.enter_context(observe_tasks(a.context, ns, tmp))
+            if a.task_evidence
+            else None
+        )
         for node in nodes:
             conf_files = sorted(
                 n
@@ -220,7 +231,10 @@ def main():
                     "kind": "Pod",
                     "metadata": {
                         "name": name,
-                        "labels": {"sandbox-net/path-role": name},
+                        "labels": {
+                            "sandbox-net/path-role": name,
+                            "sandbox-net/run-id": ns + "-" + name,
+                        },
                     },
                     "spec": {
                         "nodeName": node,
@@ -258,6 +272,7 @@ def main():
                 raise RuntimeError("fault experiment requires an owned Pod veth")
             report["pods"][name] = {
                 "uid": po["metadata"]["uid"],
+                "run_id": po["metadata"]["labels"]["sandbox-net/run-id"],
                 "ip": ip,
                 "node": node,
                 "host_link": device,
@@ -407,7 +422,11 @@ def main():
             )
             if result["outcome"] != expected:
                 raise RuntimeError(f"{case}: {result}")
-            report["cases"][case] = dict(result, source_pod=pod)
+            report["cases"][case] = dict(
+                result,
+                source_pod=pod,
+                observed_at=datetime.now(timezone.utc).isoformat(),
+            )
 
         connect("same_node", "same", target, PORT, base, "success")
         connect("cross_node", "client", target, PORT, base + 1, "success")
@@ -535,6 +554,19 @@ def main():
         )
         (a.output_dir / "conntrack-raw.txt").write_text(ct)
         (a.output_dir / "nat-event.json").write_text(json.dumps(nat, indent=2) + "\n")
+        task_query = None
+        if evidence:
+            task_query = check_queries(
+                evidence,
+                report,
+                rows,
+                nat,
+                lambda: k("delete", "pod", "client", "--wait=true", "--timeout=20s"),
+            )
+        if task_query:
+            (a.output_dir / "task-query.json").write_text(
+                json.dumps(task_query, indent=2) + "\n"
+            )
     print(
         json.dumps(
             {"rows": len(rows), "cases": report["cases"], "namespace_removed": ns}
