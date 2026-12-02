@@ -84,6 +84,11 @@ def event_inputs(db, run, pods, begin, end, skew, limit):
         remaining -= len(hits)
 
     add("SELECT * FROM events WHERE run_id=? AND wall>=? AND wall<?", (run, begin, end))
+    add(
+        """SELECT * FROM events WHERE run_id=? AND kind IN ('pod_netns_binding','lab_fault_observation')
+        AND wall<? AND until_ns>?""",
+        (run, begin, begin),
+    )
     bindings = db.execute(
         """SELECT * FROM events WHERE run_id=? AND kind='pod_netns_binding'
         AND until_ns>? AND wall<? ORDER BY until_ns LIMIT ?""",
@@ -137,11 +142,13 @@ def event_inputs(db, run, pods, begin, end, skew, limit):
 
 
 def assess(db, store, candidates, row, run, endpoint):
-    if not any(c["run_id"] == run for c in candidates):
-        return None
     uids = sorted({p["uid"] for p in candidates})
     result = {"level": "unknown", "endpoint": endpoint, "pod_uids": uids[:MAX_OVERLAP]}
-    if len(candidates) > MAX_OVERLAP or len(uids) > 1 or len({p["run_id"] for p in candidates}) > 1:
+    if len(candidates) > MAX_OVERLAP:
+        return dict(result, level="ambiguous", reason="identity_lookup_truncated")
+    if not any(c["run_id"] == run for c in candidates):
+        return None
+    if len(uids) > 1 or len({p["run_id"] for p in candidates}) > 1:
         return dict(result, level="ambiguous", reason="competing_pod_history")
     uid = uids[0]
     if db.execute(
@@ -173,11 +180,13 @@ def assess(db, store, candidates, row, run, endpoint):
         return dict(result, reason="metadata_gap")
     return dict(
         result,
-        level="ip_time_candidate",
+        level="confirmed" if endpoint == "socket_netns" else "ip_time_candidate",
         pod_uid=uid,
         namespace=stable["namespace"],
         resource_version=stable["rv"],
-        reason="historical_node_address_time",
+        reason="cri_sandbox_and_socket_netns"
+        if endpoint == "socket_netns"
+        else "historical_node_address_time",
     )
 
 
@@ -198,7 +207,9 @@ def socket_binding(db, store, row, run):
         "endpoint": "socket_netns",
         "evidence_ids": [b["event_id"] for b in rows[:MAX_OVERLAP]],
     }
-    if len(rows) > MAX_OVERLAP or len(claims) > 1:
+    if len(rows) > MAX_OVERLAP:
+        return dict(result, level="ambiguous", reason="identity_lookup_truncated")
+    if len(claims) > 1:
         return dict(result, level="ambiguous", reason="conflicting_netns_bindings")
     claim, uid = claims.pop()
     if claim != run:
@@ -214,13 +225,16 @@ def socket_binding(db, store, row, run):
     if not pod_level:
         return dict(result, reason="pod_history_missing")
     result.update(pod_level)
-    if result["level"] == "ip_time_candidate":
-        result.update(level="confirmed", reason="cri_sandbox_and_socket_netns")
     return result
 
 
 def attribute(db, store, row, run):
-    if row["kind"] in ("task_probe", "pod_netns_binding"):
+    declared = {
+        "task_probe": ("task_reported", "authenticated_task_adapter"),
+        "pod_netns_binding": ("binding_record", "cri_sandbox_inspection"),
+        "lab_fault_observation": ("experiment_record", "scoped_lab_qdisc_readout"),
+    }
+    if row["kind"] in declared:
         raw = json.loads(row["raw"])
         if db.execute(
             "SELECT 1 FROM pod_labels WHERE run_id=? AND uid<>? LIMIT 1", (run, raw["pod_uid"])
@@ -231,13 +245,8 @@ def attribute(db, store, row, run):
             (raw["pod_uid"], run, row["wall"] + store.skew),
         ).fetchone():
             return {"level": "ambiguous", "reason": "run_label_changed", "pod_uid": raw["pod_uid"]}
-        return {
-            "level": "task_reported" if row["kind"] == "task_probe" else "binding_record",
-            "reason": "authenticated_task_adapter"
-            if row["kind"] == "task_probe"
-            else "cri_sandbox_inspection",
-            "pod_uid": raw["pod_uid"],
-        }
+        level, reason = declared[row["kind"]]
+        return {"level": level, "reason": reason, "pod_uid": raw["pod_uid"]}
     binding = socket_binding(db, store, row, run)
     if binding:
         return binding
@@ -369,6 +378,7 @@ def read_view(db, store, run, view, begin, end, limit):
             break
         item = {"event_id": row["event_id"], "raw": json.loads(row["raw"]), "attribution": match}
         counts[match["level"]] += 1
+        truncated |= match.get("reason") == "identity_lookup_truncated"
         if match["level"] in ("unknown", "ambiguous"):
             unassigned.append(item)
             continue

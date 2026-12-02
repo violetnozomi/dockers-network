@@ -69,3 +69,9 @@ go build -o "$lab/compare-retina" ./tests/integration/compare_retina.go
 ## 来源及修改
 
 本项目探针的 tracepoint 类型选择和 skb 控制块的取法参考 MIT 许可的 Microsoft Retina，许可证保留上游署名。主要改动为统一的字节数组、完整 IPv6、按内核字段宽度读 flags、必需字段失败与 helper 失败分开计数、48 字节 ABI。Go 采集器独立实现，调用 Cilium 的 MIT 许可库。Inspektor Gadget 的 GPL 源码用于对照研究，本项目没有复制其连接映射实现。libbpf 头文件来自系统开发包。[本项目许可证](../LICENSE) · [Cilium 许可证](https://github.com/cilium/ebpf/blob/e3234a15a707cc0b79b78acee40773895350d5d7/LICENSE)
+
+## 路径观测使用的实现
+
+接口查询、链路订阅和路由查询使用 `github.com/vishvananda/netlink v1.3.1`，固定提交 `17daef607c6442d47b0565343cf8a69f985a4cb7`。其间接依赖 netns v0.0.5 的提交为 `4c46424d73b556b3ea4bc5a7cec9e7376dcb2a73`。两个 Go 包均采用 Apache-2.0。TCX 链接由 Cilium eBPF v0.18.0 管理，解析以太网/IP/TCP 首部的 C 探针由本项目实现。[链路 API](https://github.com/vishvananda/netlink/blob/17daef607c6442d47b0565343cf8a69f985a4cb7/link_linux.go) · [路由 API](https://github.com/vishvananda/netlink/blob/17daef607c6442d47b0565343cf8a69f985a4cb7/route_linux.go) · [TCX 挂载](https://github.com/cilium/ebpf/blob/e3234a15a707cc0b79b78acee40773895350d5d7/link/tcx.go) · [许可证](../LICENSES/netlink-netns-Apache-2.0.txt)
+
+NAT 读取调用系统的 conntrack-tools。实验节点的版本为 1.4.7，命令使用 libnetfilter_conntrack 的精确 GET，保存同一条目里的 original/reply。命令的原始 XML 和本项目的字段映射分别归档。[Netfilter 项目](https://www.netfilter.org/projects/conntrack-tools/) · [解析与观察入口](../controlplane/nat.py)

@@ -2,18 +2,21 @@
 
 节点采集器默认观察 TCP（传输控制协议）重传。启用 `--lifecycle` 后，还会观察连接两端的状态变化，区分主动握手、被动建立、关闭和缺失历史。Go 进程输出逐行 JSON，保留内核观测时刻、节点名称和本次节点启动标识 `boot_id`。
 
-## 模块与依赖
+## Go 数据面模块与依赖
 
 实线从 Go 包指向它直接导入的项目包。虚线表示构建时从 C 源码生成探针和 Go 绑定。运行时一条事件经过的路径见下节。
 
 ```mermaid
 flowchart LR
     accTitle: sandbox-net 的代码依赖
-    accDescr: 命令行入口调用采集器。采集器依赖事件包和探针绑定，事件包依赖绑定中生成的记录类型。C 源码在构建时生成这些绑定和内核目标文件。
+    accDescr: 命令行入口调用采集器。采集器依赖事件包和探针绑定，事件包依赖绑定中生成的记录类型。路径观察程序依赖事件包校准时钟，两个 C 源文件在构建时分别生成各自的内核目标文件和绑定。
     cli["cmd/collector"] --> collector["internal/collector"]
     collector --> event["internal/event"]
     collector --> bpf["internal/bpf"]
     event --> bpf
+    path_cli["cmd/path-observer"] --> path["internal/pathmon"]
+    path --> event
+    path_c["observe.bpf.c"] -.->|bpf2go| path
     probe["tcpretrans.bpf.c"] -.->|bpf2go| bpf
 ```
 
@@ -95,6 +98,10 @@ Perf Event Array 是由 CPU 编号索引的 BPF Map，槽位指向相应 CPU 的
 
 UTC 通过一次启动时校准获得，保留原始启动时间能独立检查事件次序。读取两个时钟的时间差、宿主时钟跳变和节点间校时误差都会影响跨节点比较。重启会重置启动时钟。启用连接状态探针时，应优先使用同一节点启动、采集会话和本地代际还原连接。当前四元组可能复用，命名空间也可能地址重叠，身份关联不能只依赖四元组或重传发生时的当前进程。
 
+## 包路径与地址转换
+
+按节点、接口和端口选择的路径探针是独立的可执行程序。其 72 字节记录解释为 `packet_observation`。观测点以节点、启动 ID、接口网络命名空间、ifindex 和方向标识；同方向的完整端点、TCP seq/ack、标志及数据长度用于查找匹配记录。此处的接口命名空间与 socket 所属的命名空间分别保存。精确五元组的 conntrack 快照独立保存 original/reply，再核对地址转换前后的报文。[路径与 NAT](packet-path.md) · [读取 conntrack](../controlplane/nat.py)
+
 ## 证据服务、历史与诊断
 
 ```text
@@ -108,7 +115,7 @@ run_id + UTC 区间 → 时间线 / 连接 / 质量 → 规则诊断 → 可选�
 
 证据服务使用单实例 SQLite 及预写日志（WAL）。原始事件、Pod 的观察历史、元数据间断、启动时钟范围、任务和最近一次诊断持久化保存。经容器运行时（CRI）核对的 Pod UID 和网络命名空间短时绑定，需与节点、启动 ID、socket 命名空间、稳定标签及连续观察窗一致才确认到 Pod。只靠地址、节点和时间找到的归属保留为候选，有歧义或缺口时返回未知。删除和同名重建都保留各自的 UID 边界。[存储](../controlplane/store.py) · [历史查询](../controlplane/evidence_query.py)
 
-诊断规则引用数据库中的证据 ID。规则路径可离线演示；模型只能在当前任务与时间窗内查询已采集的数据，最终选择还会按已有诊断和证据核验。[接口与数据契约](evidence-mvp.md) · [诊断工具](diagnosis-tools.md)
+实验故障还可带上经任务 UID 和接口核对的限时丢包队列收据，区分人工注入和仅有重传的事实。诊断规则引用数据库中的证据 ID。规则路径可离线演示；模型只能在当前任务与时间窗内查询已采集的数据，最终选择还会按已有诊断和证据核验。[接口与数据契约](evidence-mvp.md) · [诊断工具](diagnosis-tools.md)
 
 ## 维护约定
 

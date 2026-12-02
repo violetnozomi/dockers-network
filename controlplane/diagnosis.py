@@ -166,6 +166,25 @@ def diagnose(events, quality):
                 observation[key] = raw[key]
         if kind == "conntrack_observation":
             observation.update({k: raw[k] for k in ("original", "reply", "translated", "observer_netns")})
+        if kind == "lab_fault_observation":
+            observation.update(
+                {
+                    k: raw[k]
+                    for k in (
+                        "ifname",
+                        "netns_inode",
+                        "boot_id",
+                        "valid_until",
+                        "target_pod_uid",
+                        "filter_kind",
+                        "qdisc_kind",
+                        "loss_percent",
+                        "drops_before",
+                        "drops_after",
+                        "removed",
+                    )
+                }
+            )
         facts.append(observation)
         if kind == "task_probe":
             signal = {
@@ -226,6 +245,13 @@ def diagnose(events, quality):
     return {
         "facts": facts,
         "candidates": candidates,
+        "assessment_confidence": (
+            "unknown"
+            if not facts
+            else "limited"
+            if missing or any(c["confidence"] != "direct" for c in candidates)
+            else "direct"
+        ),
         "checks": checks,
         "missing_evidence": missing,
         "unverified_causes": ["policy_drop", "nat_mapping_error", "packet_loss_location"],

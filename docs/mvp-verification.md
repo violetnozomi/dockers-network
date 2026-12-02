@@ -26,3 +26,17 @@ sudo python3 tests/integration/benchmark.py --collector bin/sandbox-net --output
 - Python 测试覆盖事件重放与冲突、持久化后重新打开、并发写入、Pod 删除与 IP 重用、时钟误差、watch 中断、CRI 归因、观测质量、缺失证据、按时间窗查询和清理。[服务测试](../tests/controlplane/test_evidence.py)
 - 本机 HTTP 实验经命令行上报进程重放同一条拒绝事件两次，服务持久化一条。只读工具经真实 HTTP 和本机固定模型响应调用两轮，最终只可引用已存证据。另有越权参数、虚构引用和调用上限测试。外部模型供应商未实测。[协议测试](../tests/controlplane/test_roundtrip.py) · [输入与重试边界](../tests/controlplane/test_delivery.py)
 - SQLite 写入实测为 4 个并发客户端、每轮新写 200 条再重放 200 条，共三轮。单机回环新写约 742–817 请求/秒，重放约 2240–2462 请求/秒。依赖版本、CPU 时间、内存与每轮结果见[原始记录](results/mvp/evidence-wal-benchmark.json)。
+
+## 两节点 kindnet 路径与 NAT
+
+两台 Kubernetes v1.32.2 节点运行于同一 Linux 7.0.0-38 宿主，分别有独立网络命名空间。实际 CNI 是 kindnet 的 PTP 与 host-local，veth 和底层 eth0 的 MTU 为 1500。表内按指定实验源端口筛选，每行独立建立连接。[网络配置、接口、路由和原始结果](results/mvp/kind-path/report.json)
+
+| 场景 | 实测交叉证据 |
+|---|---|
+| 同节点与跨节点 | 应用收到回显。同节点目标一侧记录 10 次报文观测，跨节点两个宿主 veth 各 10 次。 |
+| 指定端口无监听 | 应用得到连接拒绝，目标接口抓到 SYN 和 RST。 |
+| 实验目标 veth 临时丢包 | 应用超时，源、目标两个宿主 veth 各见 3 次 SYN，注入位置的队列报告丢弃 3 次。撤销规则后回显恢复。 |
+| Service 目的地址转换（DNAT） | 原始目标 `10.96.124.44:18180`，reply 源为 `10.244.1.36:18180`。翻译前后的 SYN 序号同为 `2229159146`。单独读取的连接跟踪快照与两个接口的报文相符。 |
+| 非常规报文解析 | 在该内核通过 BPF 程序测试入口送入固定 IPv6 报文，验证完整地址和端口匹配、分片、扩展头及截断计数。这项输入由测试构造。 |
+
+本轮保存 78 条内核包头记录。四个观察实例均报告已刷新，perf 通知丢失和辅助函数失败均为 0。命令、清理范围及复现方式见[路径实验](packet-path.md)。

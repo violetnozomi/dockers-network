@@ -60,7 +60,7 @@ go test -race ./internal/event ./internal/collector
 sudo ./scripts/test-lifecycle.sh --output-dir artifacts/lifecycle-01
 ```
 
-实验需要 Linux x86_64、内核 BTF、perf/BPF 和创建网络命名空间的权限、iproute2、veth、sch_netem、Python 3。脚本在两对新建 veth 和网络命名空间中运行，只修改这些设备的 qdisc。输出包含本轮命名空间的原始 JSONL、每个来源的实际 tracefs 格式，以及实验参数和两类关闭结果。连接故障的交叉验证来自客户端的 `ECONNREFUSED` 和两秒应用截止。单独的状态通知不区分这两种情况。实验范围为同内核隔离网络；集群与性能记录见项目实验文档。[复现脚本](../tests/integration/lifecycle.py) · [实验记录](experiments.md)
+实验需要 Linux x86_64、内核 BTF、perf/BPF 和创建网络命名空间的权限、iproute2、veth、sch_netem、Python 3。脚本在两对新建 veth 和网络命名空间中运行，只修改这些设备的 qdisc。输出包含本轮命名空间的原始 JSONL、每个来源的实际 tracefs 格式，以及实验参数和两类关闭结果。连接故障的交叉验证来自客户端的 `ECONNREFUSED` 和两秒应用截止。单独的状态通知不区分这两种情况。实验范围为同内核隔离网络；集群与性能记录见项目实验文档。[复现脚本](../tests/integration/lifecycle.py) · [本次验收](mvp-verification.md)
 
 两次独立 QEMU 实验使用相同的 amd64 二进制，均为 2 个虚拟 CPU、1024 MiB 内存且未接入外部网卡。主采集会话的结果如下。两次都观察到不同命名空间的并发连接在相同四元组下各自重用两轮，产生四个不同主动代际。另开的压力会话均有四个关闭状态因容量淘汰而无代际；300 ms 超时会话均有两条历史在后续状态访问时过期。两轮的读、解码、内核字段及输出失败计数均为零，两个来源都报告完成 Flush。原始 JSONL 同时包含主会话和压力、超时会话。
 

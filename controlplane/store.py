@@ -295,12 +295,33 @@ class EvidenceStore:
                 "finished",
             ):
                 raise InputError("unknown task probe outcome")
-        elif kind == "pod_netns_binding":
+        elif kind in ("pod_netns_binding", "lab_fault_observation"):
             run = run_label(body.get("run_id"))
             subject_uid = string(body, "pod_uid")
             until = instant(body.get("valid_until"))
-            if body["source"] != "cri/netns" or not netns or not ns < until <= ns + 3600 * NS:
-                raise InputError("invalid CRI namespace binding or duration")
+            if not netns or not ns < until <= ns + 3600 * NS:
+                raise InputError("invalid observed namespace or duration")
+            if kind == "pod_netns_binding" and body["source"] != "cri/netns":
+                raise InputError("invalid CRI namespace binding source")
+            if kind == "lab_fault_observation":
+                string(body, "ifname")
+                string(body, "target_pod_uid")
+                integer(body, "loss_percent", 100)
+                observed = (
+                    body["source"],
+                    body.get("direction"),
+                    body.get("protocol"),
+                    body.get("filter_kind"),
+                    body.get("qdisc_kind"),
+                )
+                if (
+                    observed != ("lab/tc-netem", "egress", "TCP", "flower", "netem")
+                    or not dst
+                    or not integer(body, "dst_port", 65535)
+                    or integer(body, "drops_after") < integer(body, "drops_before")
+                    or type(body.get("removed")) is not bool
+                ):
+                    raise InputError("invalid lab qdisc observation")
         elif kind == "collector_quality":
             stats = body.get("stats")
             if not isinstance(stats, dict):
@@ -342,7 +363,7 @@ class EvidenceStore:
                     raise Conflict("event_id already used for different content")
                 return False
             self.check_age(ns)
-            if kind == "pod_netns_binding":
+            if kind in ("pod_netns_binding", "lab_fault_observation"):
                 self.check_age(until)
             db.execute(
                 """INSERT INTO events(event_id,kind,wall,node,boot,boot_ns,src,dst,run_id,signature,netns,
@@ -505,7 +526,8 @@ class EvidenceStore:
             db.execute("DELETE FROM events WHERE wall<?", (cutoff,))
             db.execute("DELETE FROM coverage WHERE seen<?", (cutoff - self.ttl,))
             db.execute(
-                """DELETE FROM pods WHERE until_ns<=? OR (seen<? AND (action='DELETED'
+                """DELETE FROM pods WHERE until_ns<=? OR (seen<? AND ((action='DELETED' AND NOT EXISTS(
+                    SELECT 1 FROM pods p WHERE p.uid=pods.uid AND p.seen=pods.seen AND p.action<>'DELETED'))
                 OR NOT EXISTS(SELECT 1 FROM coverage c WHERE c.namespace IN(pods.namespace,'*')
                               AND c.seen>=? AND c.status='ready')))""",
                 (cutoff, cutoff, cutoff),

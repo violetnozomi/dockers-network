@@ -109,9 +109,13 @@ def read_stats(stream, stats):
     for line in lines(stream):
         if not line:
             continue
-        if line.startswith(b"stats "):
+        if line.startswith((b"stats ", b'{"stats":')):
             try:
-                value = json.loads(line[6:])
+                value = (
+                    json.loads(line[6:])
+                    if line.startswith(b"stats ")
+                    else json.loads(line)["stats"]
+                )
                 if isinstance(value, dict):
                     stats.update(value)
             except ValueError:

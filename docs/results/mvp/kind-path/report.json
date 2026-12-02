@@ -1,0 +1,763 @@
+{
+  "context": "kind-sandbox-net-lab-0cf0c2e5",
+  "namespace": "sandbox-net-path-37c42366a1",
+  "start": "2026-12-02T16:07:04.892246+00:00",
+  "image": "docker.io/library/python:3.12-slim",
+  "nodes": {
+    "sandbox-net-lab-0cf0c2e5-control-plane": {
+      "kernel": "7.0.0-38-generic",
+      "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+      "cni": {
+        "cniVersion": "0.3.1",
+        "name": "kindnet",
+        "plugins": [
+          {
+            "type": "ptp",
+            "ipMasq": false,
+            "ipam": {
+              "type": "host-local",
+              "dataDir": "/run/cni-ipam-state",
+              "routes": [
+                {
+                  "dst": "0.0.0.0/0"
+                }
+              ],
+              "ranges": [
+                [
+                  {
+                    "subnet": "10.244.0.0/24"
+                  }
+                ]
+              ]
+            },
+            "mtu": 1500
+          },
+          {
+            "type": "portmap",
+            "capabilities": {
+              "portMappings": true
+            }
+          }
+        ]
+      },
+      "cni_config_files": [
+        "10-kindnet.conflist"
+      ]
+    },
+    "sandbox-net-lab-0cf0c2e5-worker": {
+      "kernel": "7.0.0-38-generic",
+      "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+      "cni": {
+        "cniVersion": "0.3.1",
+        "name": "kindnet",
+        "plugins": [
+          {
+            "type": "ptp",
+            "ipMasq": false,
+            "ipam": {
+              "type": "host-local",
+              "dataDir": "/run/cni-ipam-state",
+              "routes": [
+                {
+                  "dst": "0.0.0.0/0"
+                }
+              ],
+              "ranges": [
+                [
+                  {
+                    "subnet": "10.244.1.0/24"
+                  }
+                ]
+              ]
+            },
+            "mtu": 1500
+          },
+          {
+            "type": "portmap",
+            "capabilities": {
+              "portMappings": true
+            }
+          }
+        ]
+      },
+      "cni_config_files": [
+        "10-kindnet.conflist"
+      ]
+    }
+  },
+  "pods": {
+    "client": {
+      "uid": "43a2627e-f124-42e3-aa13-1d9940da0b8f",
+      "ip": "10.244.0.17",
+      "node": "sandbox-net-lab-0cf0c2e5-control-plane",
+      "host_link": {
+        "ifindex": 18,
+        "link_index": 2,
+        "ifname": "veth19842fdc",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "26:d6:00:02:d8:51",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 4,
+        "promiscuity": 0,
+        "allmulti": 0,
+        "min_mtu": 68,
+        "max_mtu": 65535,
+        "linkinfo": {
+          "info_kind": "veth"
+        },
+        "inet6_addr_gen_mode": "eui64",
+        "num_tx_queues": 32,
+        "num_rx_queues": 32,
+        "gso_max_size": 65536,
+        "gso_max_segs": 65535,
+        "tso_max_size": 524280,
+        "tso_max_segs": 65535,
+        "gro_max_size": 65536
+      },
+      "image_id": "sha256:25c5b8011a3425a140bf5fa73be0feabd3c0d5b323eecb19dc02437a368ae075",
+      "route_to_pod": [
+        {
+          "dst": "10.244.0.17",
+          "dev": "veth19842fdc",
+          "prefsrc": "10.244.0.1",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "route_to_other_pod": {
+        "dst": "10.244.1.36",
+        "gateway": "172.18.0.3",
+        "dev": "eth0",
+        "prefsrc": "172.18.0.2",
+        "flags": [],
+        "uid": 0,
+        "cache": []
+      }
+    },
+    "peer": {
+      "uid": "c43f8139-a3ae-4e64-be6a-515ed70c04ad",
+      "ip": "10.244.1.36",
+      "node": "sandbox-net-lab-0cf0c2e5-worker",
+      "host_link": {
+        "ifindex": 286,
+        "link_index": 2,
+        "ifname": "vethde29a4c8",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "4a:77:ad:73:59:64",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 1,
+        "promiscuity": 0,
+        "allmulti": 0,
+        "min_mtu": 68,
+        "max_mtu": 65535,
+        "linkinfo": {
+          "info_kind": "veth"
+        },
+        "inet6_addr_gen_mode": "eui64",
+        "num_tx_queues": 32,
+        "num_rx_queues": 32,
+        "gso_max_size": 65536,
+        "gso_max_segs": 65535,
+        "tso_max_size": 524280,
+        "tso_max_segs": 65535,
+        "gro_max_size": 65536
+      },
+      "image_id": "sha256:25c5b8011a3425a140bf5fa73be0feabd3c0d5b323eecb19dc02437a368ae075",
+      "route_to_pod": [
+        {
+          "dst": "10.244.1.36",
+          "dev": "vethde29a4c8",
+          "prefsrc": "10.244.1.1",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "route_to_other_pod": {
+        "dst": "10.244.0.17",
+        "gateway": "172.18.0.2",
+        "dev": "eth0",
+        "prefsrc": "172.18.0.3",
+        "flags": [],
+        "uid": 0,
+        "cache": []
+      }
+    },
+    "same": {
+      "uid": "e6addd3e-05a4-4529-9c61-354b828c7f0d",
+      "ip": "10.244.1.37",
+      "node": "sandbox-net-lab-0cf0c2e5-worker",
+      "host_link": {
+        "ifindex": 287,
+        "link_index": 2,
+        "ifname": "veth885528b8",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "txqlen": 1000,
+        "link_type": "ether",
+        "address": "f2:e6:9e:4f:47:a8",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 5,
+        "promiscuity": 0,
+        "allmulti": 0,
+        "min_mtu": 68,
+        "max_mtu": 65535,
+        "linkinfo": {
+          "info_kind": "veth"
+        },
+        "inet6_addr_gen_mode": "eui64",
+        "num_tx_queues": 32,
+        "num_rx_queues": 32,
+        "gso_max_size": 65536,
+        "gso_max_segs": 65535,
+        "tso_max_size": 524280,
+        "tso_max_segs": 65535,
+        "gro_max_size": 65536
+      },
+      "image_id": "sha256:25c5b8011a3425a140bf5fa73be0feabd3c0d5b323eecb19dc02437a368ae075",
+      "route_to_pod": [
+        {
+          "dst": "10.244.1.37",
+          "dev": "veth885528b8",
+          "prefsrc": "10.244.1.1",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ]
+    }
+  },
+  "cases": {
+    "same_node": {
+      "outcome": "success",
+      "local": [
+        "10.244.1.37",
+        27152
+      ],
+      "remote": [
+        "10.244.1.36",
+        18180
+      ],
+      "source_pod": "same",
+      "point_counts": {
+        "sandbox-net-lab-0cf0c2e5-control-plane": 0,
+        "sandbox-net-lab-0cf0c2e5-worker": 10
+      }
+    },
+    "cross_node": {
+      "outcome": "success",
+      "local": [
+        "10.244.0.17",
+        27153
+      ],
+      "remote": [
+        "10.244.1.36",
+        18180
+      ],
+      "source_pod": "client",
+      "point_counts": {
+        "sandbox-net-lab-0cf0c2e5-control-plane": 10,
+        "sandbox-net-lab-0cf0c2e5-worker": 10
+      }
+    },
+    "refused": {
+      "outcome": "refused",
+      "local": [
+        "10.244.0.17",
+        27154
+      ],
+      "remote": [
+        "10.244.1.36",
+        18181
+      ],
+      "source_pod": "client",
+      "point_counts": {
+        "sandbox-net-lab-0cf0c2e5-control-plane": 0,
+        "sandbox-net-lab-0cf0c2e5-worker": 2
+      }
+    },
+    "cross_node_fault": {
+      "outcome": "timeout",
+      "local": [
+        "10.244.0.17",
+        27155
+      ],
+      "remote": [
+        "10.244.1.36",
+        18180
+      ],
+      "source_pod": "client",
+      "point_counts": {
+        "sandbox-net-lab-0cf0c2e5-control-plane": 3,
+        "sandbox-net-lab-0cf0c2e5-worker": 3
+      }
+    },
+    "recovery": {
+      "outcome": "success",
+      "local": [
+        "10.244.0.17",
+        27156
+      ],
+      "remote": [
+        "10.244.1.36",
+        18180
+      ],
+      "source_pod": "client",
+      "point_counts": {
+        "sandbox-net-lab-0cf0c2e5-control-plane": 10,
+        "sandbox-net-lab-0cf0c2e5-worker": 10
+      }
+    },
+    "service": {
+      "outcome": "success",
+      "local": [
+        "10.244.0.17",
+        27157
+      ],
+      "remote": [
+        "10.96.124.44",
+        18180
+      ],
+      "source_pod": "client",
+      "point_counts": {
+        "sandbox-net-lab-0cf0c2e5-control-plane": 10,
+        "sandbox-net-lab-0cf0c2e5-worker": 10
+      }
+    }
+  },
+  "observer": {
+    "client": {
+      "site": {
+        "node": "sandbox-net-lab-0cf0c2e5-control-plane",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "interface_netns": 4026533285,
+        "interface": {
+          "name": "veth19842fdc",
+          "ifindex": 18,
+          "type": "veth",
+          "mtu": 1500,
+          "parent_ifindex": 2
+        },
+        "routes": [
+          {
+            "ifindex": 2,
+            "gateway": "172.18.0.3",
+            "source": "172.18.0.2"
+          }
+        ]
+      },
+      "endpoint": "10.244.1.36:18180",
+      "underlay_route": {
+        "dst": "172.18.0.3",
+        "dev": "eth0",
+        "prefsrc": "172.18.0.2",
+        "flags": [],
+        "uid": 0,
+        "cache": []
+      },
+      "underlay_link": {
+        "ifindex": 2,
+        "link_index": 457,
+        "ifname": "eth0",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "0e:a1:ff:2b:aa:68",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 0,
+        "promiscuity": 0,
+        "allmulti": 0,
+        "min_mtu": 68,
+        "max_mtu": 65535,
+        "linkinfo": {
+          "info_kind": "veth"
+        },
+        "inet6_addr_gen_mode": "eui64",
+        "num_tx_queues": 32,
+        "num_rx_queues": 32,
+        "gso_max_size": 65536,
+        "gso_max_segs": 65535,
+        "tso_max_size": 524280,
+        "tso_max_segs": 65535,
+        "gro_max_size": 65536
+      },
+      "route_to_peer_pod": [
+        {
+          "dst": "10.244.1.36",
+          "gateway": "172.18.0.3",
+          "dev": "eth0",
+          "prefsrc": "172.18.0.2",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "stats": {
+        "decode_errors": 0,
+        "flush_completed": true,
+        "helper_output_failures": 0,
+        "output_errors": 0,
+        "output_events": 23,
+        "perf_lost_samples": 0,
+        "read_errors": 0,
+        "selected": 23,
+        "short_headers": 0,
+        "skipped_fragments": 0,
+        "unsupported_ipv6": 0
+      }
+    },
+    "peer": {
+      "site": {
+        "node": "sandbox-net-lab-0cf0c2e5-worker",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "interface_netns": 4026533371,
+        "interface": {
+          "name": "vethde29a4c8",
+          "ifindex": 286,
+          "type": "veth",
+          "mtu": 1500,
+          "parent_ifindex": 2
+        },
+        "routes": [
+          {
+            "ifindex": 286,
+            "source": "10.244.1.1"
+          }
+        ]
+      },
+      "endpoint": "10.244.1.36:18180",
+      "underlay_route": {
+        "dst": "172.18.0.2",
+        "dev": "eth0",
+        "prefsrc": "172.18.0.3",
+        "flags": [],
+        "uid": 0,
+        "cache": []
+      },
+      "underlay_link": {
+        "ifindex": 2,
+        "link_index": 458,
+        "ifname": "eth0",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "66:bf:79:e4:1e:19",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 0,
+        "promiscuity": 0,
+        "allmulti": 0,
+        "min_mtu": 68,
+        "max_mtu": 65535,
+        "linkinfo": {
+          "info_kind": "veth"
+        },
+        "inet6_addr_gen_mode": "eui64",
+        "num_tx_queues": 32,
+        "num_rx_queues": 32,
+        "gso_max_size": 65536,
+        "gso_max_segs": 65535,
+        "tso_max_size": 524280,
+        "tso_max_segs": 65535,
+        "gro_max_size": 65536
+      },
+      "route_to_peer_pod": [
+        {
+          "dst": "10.244.1.36",
+          "dev": "vethde29a4c8",
+          "prefsrc": "10.244.1.1",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "stats": {
+        "decode_errors": 0,
+        "flush_completed": true,
+        "helper_output_failures": 0,
+        "output_errors": 0,
+        "output_events": 43,
+        "perf_lost_samples": 0,
+        "read_errors": 0,
+        "selected": 43,
+        "short_headers": 0,
+        "skipped_fragments": 0,
+        "unsupported_ipv6": 0
+      }
+    },
+    "service_origin": {
+      "site": {
+        "node": "sandbox-net-lab-0cf0c2e5-control-plane",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "interface_netns": 4026533285,
+        "interface": {
+          "name": "veth19842fdc",
+          "ifindex": 18,
+          "type": "veth",
+          "mtu": 1500,
+          "parent_ifindex": 2
+        },
+        "routes": [
+          {
+            "ifindex": 2,
+            "gateway": "172.18.0.1",
+            "source": "172.18.0.2"
+          }
+        ]
+      },
+      "endpoint": "10.96.124.44:18180",
+      "underlay_route": {
+        "dst": "172.18.0.3",
+        "dev": "eth0",
+        "prefsrc": "172.18.0.2",
+        "flags": [],
+        "uid": 0,
+        "cache": []
+      },
+      "underlay_link": {
+        "ifindex": 2,
+        "link_index": 457,
+        "ifname": "eth0",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "0e:a1:ff:2b:aa:68",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 0,
+        "promiscuity": 0,
+        "allmulti": 0,
+        "min_mtu": 68,
+        "max_mtu": 65535,
+        "linkinfo": {
+          "info_kind": "veth"
+        },
+        "inet6_addr_gen_mode": "eui64",
+        "num_tx_queues": 32,
+        "num_rx_queues": 32,
+        "gso_max_size": 65536,
+        "gso_max_segs": 65535,
+        "tso_max_size": 524280,
+        "tso_max_segs": 65535,
+        "gro_max_size": 65536
+      },
+      "route_to_peer_pod": [
+        {
+          "dst": "10.244.1.36",
+          "gateway": "172.18.0.3",
+          "dev": "eth0",
+          "prefsrc": "172.18.0.2",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "stats": {
+        "decode_errors": 0,
+        "flush_completed": true,
+        "helper_output_failures": 0,
+        "output_errors": 0,
+        "output_events": 10,
+        "perf_lost_samples": 0,
+        "read_errors": 0,
+        "selected": 10,
+        "short_headers": 0,
+        "skipped_fragments": 0,
+        "unsupported_ipv6": 0
+      }
+    },
+    "refusal": {
+      "site": {
+        "node": "sandbox-net-lab-0cf0c2e5-worker",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "interface_netns": 4026533371,
+        "interface": {
+          "name": "vethde29a4c8",
+          "ifindex": 286,
+          "type": "veth",
+          "mtu": 1500,
+          "parent_ifindex": 2
+        },
+        "routes": [
+          {
+            "ifindex": 286,
+            "source": "10.244.1.1"
+          }
+        ]
+      },
+      "endpoint": "10.244.1.36:18181",
+      "underlay_route": {
+        "dst": "172.18.0.2",
+        "dev": "eth0",
+        "prefsrc": "172.18.0.3",
+        "flags": [],
+        "uid": 0,
+        "cache": []
+      },
+      "underlay_link": {
+        "ifindex": 2,
+        "link_index": 458,
+        "ifname": "eth0",
+        "flags": [
+          "BROADCAST",
+          "MULTICAST",
+          "UP",
+          "LOWER_UP"
+        ],
+        "mtu": 1500,
+        "qdisc": "noqueue",
+        "operstate": "UP",
+        "linkmode": "DEFAULT",
+        "group": "default",
+        "link_type": "ether",
+        "address": "66:bf:79:e4:1e:19",
+        "broadcast": "ff:ff:ff:ff:ff:ff",
+        "link_netnsid": 0,
+        "promiscuity": 0,
+        "allmulti": 0,
+        "min_mtu": 68,
+        "max_mtu": 65535,
+        "linkinfo": {
+          "info_kind": "veth"
+        },
+        "inet6_addr_gen_mode": "eui64",
+        "num_tx_queues": 32,
+        "num_rx_queues": 32,
+        "gso_max_size": 65536,
+        "gso_max_segs": 65535,
+        "tso_max_size": 524280,
+        "tso_max_segs": 65535,
+        "gro_max_size": 65536
+      },
+      "route_to_peer_pod": [
+        {
+          "dst": "10.244.1.36",
+          "dev": "vethde29a4c8",
+          "prefsrc": "10.244.1.1",
+          "flags": [],
+          "uid": 0,
+          "cache": []
+        }
+      ],
+      "stats": {
+        "decode_errors": 0,
+        "flush_completed": true,
+        "helper_output_failures": 0,
+        "output_errors": 0,
+        "output_events": 2,
+        "perf_lost_samples": 0,
+        "read_errors": 0,
+        "selected": 2,
+        "short_headers": 0,
+        "skipped_fragments": 0,
+        "unsupported_ipv6": 0
+      }
+    }
+  },
+  "cluster_ip": "10.96.124.44",
+  "qdisc_during_fault": [
+    {
+      "kind": "netem",
+      "handle": "8005:",
+      "root": true,
+      "refcnt": 33,
+      "options": {
+        "limit": 1000,
+        "loss-random": {
+          "loss": 1,
+          "correlation": 0
+        },
+        "ecn": false,
+        "gap": 0
+      },
+      "bytes": 0,
+      "packets": 0,
+      "drops": 3,
+      "overlimits": 0,
+      "requeues": 0,
+      "backlog": 0,
+      "qlen": 0
+    }
+  ],
+  "conntrack": {
+    "source_node": "sandbox-net-lab-0cf0c2e5-control-plane",
+    "observed_at": "2026-12-02T16:07:11.825199+00:00",
+    "original": {
+      "src_ip": "10.244.0.17",
+      "dst_ip": "10.96.124.44",
+      "src_port": 27157,
+      "dst_port": 18180,
+      "protocol": "tcp"
+    },
+    "reply": {
+      "src_ip": "10.244.1.36",
+      "dst_ip": "10.244.0.17",
+      "src_port": 18180,
+      "dst_port": 27157,
+      "protocol": "tcp"
+    },
+    "syn_sequences_before_and_after_dnat": [
+      2229159146
+    ]
+  },
+  "finish": "2026-12-02T16:07:12.408902+00:00"
+}

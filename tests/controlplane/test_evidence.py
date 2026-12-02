@@ -292,6 +292,7 @@ class EvidenceTest(unittest.TestCase):
 
     def test_node_quality_records_preserve_potentially_overlapping_counters(self):
         self.store.add_pod(pod())
+        self.store.add_event(probe("attempt", 10, "refused"))
         stats = {
             "by_source": {"tcp/tcp_retransmit_skb": {"helper_output_failures": 4, "perf_lost_samples": 4}}
         }
@@ -310,7 +311,9 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual(
             [(s["event_id"], s["scope"], s["stats"]) for s in q], [("quality-node", "node_boot", stats)]
         )
-        self.assertIn("collector_loss_observed", self.query("diagnosis")["missing_evidence"])
+        diagnosis = self.query("diagnosis")
+        self.assertIn("collector_loss_observed", diagnosis["missing_evidence"])
+        self.assertEqual(diagnosis["assessment_confidence"], "limited")
 
     def test_conntrack_facts_reference_both_tuples_without_claiming_failure(self):
         self.store.add_pod(pod())
@@ -440,6 +443,39 @@ class EvidenceTest(unittest.TestCase):
             )
         self.assertEqual([r["event_id"] for r in self.query()["events"]], ["retained", "fresh"])
 
+    def test_fault_receipt_includes_scoped_counter_delta_without_assigning_other_flows(self):
+        self.store.add_pod(pod())
+        receipt = dict(
+            event_type="lab_fault_observation",
+            source="lab/tc-netem",
+            event_id="qdisc",
+            run_id="run-a",
+            pod_uid="pod-a",
+            node="node-a",
+            boot_id="boot-a",
+            netns_inode=17,
+            timestamp=stamp(10),
+            valid_until=stamp(20),
+            ifname="eth0",
+            direction="egress",
+            protocol="TCP",
+            dst_ip="10.1.2.9",
+            dst_port=18080,
+            target_pod_uid="server",
+            filter_kind="flower",
+            qdisc_kind="netem",
+            loss_percent=100,
+            drops_before=0,
+            drops_after=3,
+            removed=True,
+        )
+        self.store.add_event(receipt)
+        fact = self.query("diagnosis", start=12, end=18)["facts"][0]
+        self.assertEqual((fact["drops_before"], fact["drops_after"], fact["evidence_ids"]), (0, 3, ["qdisc"]))
+        self.assertEqual(fact["target_pod_uid"], "server")
+        with self.assertRaises(InputError):
+            self.store.add_event(dict(receipt, event_id="bad-counter", drops_before=8))
+
     def test_wal_concurrent_replay_and_conflict(self):
         row = probe("replayed", 12, "success")
         with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
@@ -450,6 +486,27 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual(self.query()["events"][0]["raw"], row)
         with closing(sqlite3.connect(self.path)) as db:
             self.assertEqual(db.execute("PRAGMA journal_mode").fetchone()[0], "wal")
+
+    def test_retention_preserves_unresolved_tombstone_conflict(self):
+        self.store.add_pod(pod(t=2))
+        self.store.add_pod(pod(t=2, action="DELETED", resource_version="conflict"))
+        later = 8 * 86400
+        self.now_ns += later * 10**9
+        self.coverage(later + 60, "ready")
+        self.store.prune()
+        self.store.add_event(retrans("after-prune", later + 65))
+        result = self.query(start=later + 60, end=later + 70)
+        self.assertEqual(result["events"], [])
+        self.assertEqual(result["unassigned"][0]["attribution"]["level"], "ambiguous")
+
+    def test_identity_lookup_budget_does_not_hide_colliding_tasks(self):
+        for i in range(36):
+            self.store.add_pod(pod(f"uid-{i}", f"run-{i}"))
+        self.store.add_event(retrans("collision", 10))
+        report = self.query(run="run-35")
+        self.assertTrue(report["truncated"])
+        self.assertEqual(report["events"], [])
+        self.assertEqual(report["unassigned"][0]["attribution"]["level"], "ambiguous")
 
     def test_retention_removes_expired_run_and_leaves_active_baseline(self):
         self.store.add_pod(pod())

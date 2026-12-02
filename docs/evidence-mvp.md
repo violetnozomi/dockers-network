@@ -53,13 +53,14 @@ curl --fail --silent --cacert "$SANDBOX_NET_CA" \
 | pod_netns_binding | source 为 cri/netns。任务运行器在同一沙箱前后核对容器运行时接口（CRI）报告的 sandbox ID、UID、PID、进程启动时刻及网络命名空间；写入 node、boot_id、netns_inode 和有限的 [timestamp, valid_until) 区间，最长一小时。 |
 | packet_observation | TC 样本记录方向、接口、五元组、seq/ack、TCP 标志和长度。接口网络命名空间用 interface_netns 表示。 |
 | conntrack_observation | source 为 netfilter/conntrack_get。查询发生时记录 observer_netns 和内核返回的 original、reply。服务校验顶层原始 TCP 端点及 translated 与二者的对应关系。事实仅适用本次读取的节点、命名空间及时刻。 |
+| lab_fault_observation | 可信实验工具提交 lab/tc-netem 收据，给出源任务 UID、目标 Pod UID、目的 IP/端口、网络命名空间、出方向接口、flower 过滤器及 netem 队列的计数前后值和移除状态。可在与实际测量时段相交的窗口查询。 |
 | collector_quality | stats 保留采集源及传输环节的计数。时间窗内的节点样本及覆盖此窗口的已完成会话均可出现，scope 为 node_boot。运行期间还没有最终内核计数时，质量标记为不完整。 |
 
 历史归属使用每个 Pod UID 的快照观察时刻，区间截止于下一条同 UID 快照。乱序写入会在事务中切分既有区间。删除产生历史墓碑。resourceVersion 作为不透明标识，重试同一 Watch 更新不会重新打开区间。relist 的 SYNC 只从实际观察时刻开始生效。标签变更、同一 run_id 复用、同 IP 重叠、共享宿主网络及同时刻的冲突更新会保留原始证据，并暴露相应的不确定性。
 
 | attribution.level | 含义 |
 |---|---|
-| task_reported、binding_record | 受信任运行器提交的任务结果、沙箱绑定收据。可在 timeline 找到原始输入。 |
+| task_reported、binding_record、experiment_record | 受信任运行器提交的任务结果、沙箱绑定收据、具名实验队列计数。可在 timeline 找到原始输入。 |
 | confirmed | socket 的 node、boot_id、netns_inode 与单一 CRI 绑定相合，保守时钟区间完整落在绑定、Pod 身份和监视覆盖内。确认粒度为 Pod 沙箱；同一 Pod 的多个容器共享网络命名空间。 |
 | ip_time_candidate | socket 本地地址或实际观测到的包端点与同节点历史 Pod IP 和时间相合，保留端点方向、UID 及快照版本。包的源和目的端点分别检查，Conntrack 查 original 源端点。 |
 | unknown、ambiguous | 缺少完整窗口、跨越 Pod 或绑定边界、主机网络共享、节点时钟分歧或多个 UID/绑定竞争。诊断以这些事件的 ID 和原因说明缺口。 |
@@ -68,7 +69,7 @@ curl --fail --silent --cacert "$SANDBOX_NET_CA" \
 
 ## 阅读诊断
 
-connection_refused 必须引用运行器收到的连接拒绝。probe_timeout 仅说明操作超过其截止时间。handshake_retransmission 和 established_retransmission 根据内核报告的 TCP 状态给出对应观察。单次 CLOSE、缺少重传或某个采样点缺失都不能判定健康、策略丢弃或丢包位置。解析错误及不可达错误限于任务实际收到的结果。candidates 的 direct、candidate、unknown 对应该观察的证据等级，进一步查因需查看 checks 和 missing_evidence。
+connection_refused 必须引用运行器收到的连接拒绝。probe_timeout 仅说明操作超过其截止时间。handshake_retransmission 和 established_retransmission 根据内核报告的 TCP 状态给出对应观察。单次 CLOSE、缺少重传或某个采样点缺失都不能判定健康、策略丢弃或丢包位置。解析错误及不可达错误限于任务实际收到的结果。candidates 的 direct、candidate、unknown 对应该观察的证据等级。全窗口结论的 assessment_confidence 在采集不完整、只有候选归属或缺少对端证据时为 limited；完全没有任务事实时为 unknown。进一步查因需查看 checks 和 missing_evidence。实验队列收据引用实际测量时段的计数增量，其范围限指定目标和队列。
 
 sampled_paths 按有方向的 TCP 五元组、序号、确认号、标志及 TCP 数据长度查找短窗口内的观测点。接口总长度可随链路层变化。重传可能复用签名，分片及网卡的分段/合并可能改变可见形态。路径结果标为 candidate，并给出 anchor_id、points 和时间容差。地址转换前后的签名不同，需要以原始 Conntrack 记录与两侧观测交叉核对。[真实 kind 路径记录](results/mvp/kind-path/report.json) · [原始 Conntrack 输出](results/mvp/kind-path/conntrack-raw.txt)
 
@@ -83,6 +84,6 @@ python3 -m unittest discover -s tests/controlplane -p 'test_evidence*.py' -v
 python3 tests/controlplane/bench_evidence.py --trials 3 --writers 4 --events 200
 ~~~
 
-证据层 22 项测试覆盖乱序历史、同名重建与地址复用、节点和命名空间区分、CRI 绑定及冲突、时钟边界、监视缺口、跨节点 TC 签名、Conntrack 元组、旧库原位升级、保留、写入重试、查询裁剪与 HTTP 读写分权。连接拒绝用例另在主机回环接口上绑定一个未监听 TCP 端口，实际取得 ConnectionRefusedError，再核对 Pod 删除后的诊断记录。其余身份和节点样本使用合成输入。[证据层测试](../tests/controlplane/test_evidence.py)
+证据层 25 项测试覆盖乱序历史、同名重建与地址复用、节点和命名空间区分、CRI 绑定及冲突、时钟边界、监视缺口、跨节点 TC 签名、Conntrack 元组、旧库原位升级、保留边界上的冲突墓碑、实验队列收据、写入重试、查询裁剪与 HTTP 读写分权。连接拒绝用例另在主机回环接口上绑定一个未监听 TCP 端口，实际取得 ConnectionRefusedError，再核对 Pod 删除后的诊断记录。其余身份和节点样本使用合成输入。[证据层测试](../tests/controlplane/test_evidence.py)
 
 2026-12-02 UTC 在 Linux 7.0.0-38、Python 3.13.12、SQLite 3.51.1 上运行三轮本机回环 HTTP 实验。每轮用四个客户端同时写入 200 条不同的合成任务事件，再原样重放 200 条。每轮最终均保留 200 行。新写入吞吐为 742–817 请求/秒，重复投递为 2240–2462 请求/秒；两阶段服务器 CPU 时间分别为 0.157–0.173 秒和 0.132–0.140 秒，进程峰值常驻内存为 19.8–20.2 MiB。以上范围限此主机的小批量明文 HTTP 与新建数据库；TLS、集群存储、探针开销需要分别测量。[原始三轮数据](results/mvp/evidence-wal-benchmark.json) · [基准脚本](../tests/controlplane/bench_evidence.py)
