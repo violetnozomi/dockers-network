@@ -46,7 +46,7 @@ make clean
 
 | 要回答的问题 | 入口 |
 |---|---|
-| 为什么从这个观测点采集，记录在内存里如何排列，丢失怎么算 | [架构和数据契约](docs/architecture.md) |
+| 各模块如何依赖，从内核到 JSON 经过哪些代码，事件如何布局、丢失如何计数 | [代码架构与数据契约](docs/architecture.md) |
 | 从 main 走到内核和 JSON，再走到关闭流程，Go 与 C++ 如何对照 | [逐段源码讲解](docs/code-walkthrough.md) |
 | 三份上游的固定版本、实际文件、函数，以及 IPv6 对照证据 | [源码调研](docs/source-analysis.md) |
 | 实验 A–E 的步骤、数字、误差和验证范围 | [实验记录](docs/experiments.md) |

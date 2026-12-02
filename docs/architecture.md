@@ -1,4 +1,30 @@
-# 第一阶段的架构与数据契约
+# sandbox-net 代码架构
+
+第一阶段交付的是单节点 TCP（传输控制协议）重传采集器。内核中的 eBPF 探针读取重传时的连接状态，用户态的 Go 进程把收到的事件逐行写成 JSON。借助这些记录，可以定位哪个节点上的哪个连接在握手、传输或关闭阶段发生了重传处理。容器、Pod 和 Agent 任务的身份关联属于后续阶段。
+
+## 模块与依赖
+
+实线从 Go 包指向它直接导入的项目包。虚线表示构建时从 C 源码生成探针和 Go 绑定。运行时一条事件经过的路径见下节。
+
+```mermaid
+flowchart LR
+    accTitle: sandbox-net 的代码依赖
+    accDescr: 命令行入口调用采集器。采集器依赖事件包和探针绑定，事件包依赖绑定中生成的记录类型。C 源码在构建时生成这些绑定和内核目标文件。
+    cli["cmd/collector"] --> collector["internal/collector"]
+    collector --> event["internal/event"]
+    collector --> bpf["internal/bpf"]
+    event --> bpf
+    probe["tcpretrans.bpf.c"] -.->|bpf2go| bpf
+```
+
+| 模块 | 负责什么 | 源码入口 |
+|---|---|---|
+| 命令行入口 | 读取工作协程数和队列容量，把停止信号传给采集器，指定事件和日志的输出位置。 | [main.go](../cmd/collector/main.go) |
+| 内核探针 | `trace_retransmit` 从连接和待重传报文读取字段，`submit` 将定长记录送入当前 CPU 的 perf 缓冲区。 | [tcpretrans.bpf.c](../internal/bpf/c/tcpretrans.bpf.c) |
+| 探针绑定 | `make generate` 调用 bpf2go，从同一份 C 定义生成内核目标文件和 Go 类型 `ProbeRetransEvent`。生成的 Go 文件用 `go:embed` 将目标文件嵌入采集器。 | [生成脚本](../scripts/generate.sh) · [生成的 Go 绑定](../internal/bpf/probe_x86_bpfel.go) |
+| 采集器生命周期 | `Run` 校准时钟，加载探针，先打开 perf 读取器再挂载跟踪点，成功后报告 `ready`。停采时汇总内核计数。 | [collector.go](../internal/collector/collector.go) |
+| 事件处理流水线 | `readEvents` 是有界队列的唯一生产者。`collect` 管理工作协程，串行写出 JSON，协调停止和排空，并记录各环节计数。 | [reader.go](../internal/collector/reader.go) |
+| 事件解码与输出字段 | `Decoder.Decode` 将二进制记录转换为 `Event`，补上节点和时间。`Event` 定义 JSON 字段，同包的映射表解释 TCP 状态、阶段和标志位。 | [decode.go](../internal/event/decode.go) · [event.go](../internal/event/event.go) |
 
 ## 观测对象
 
@@ -8,10 +34,12 @@ Tracepoint 是内核作者定义的事件，名称表达协议语义，内部结
 
 ```text
 TCP 协议栈 → tcp_retransmit_skb → C 探针
-    → 当前 CPU 的 perf 内核环形缓冲 → 单个 Go Reader
+    → 当前 CPU 的 perf 内核环形缓冲 → 单个 Go 读取器
     → 有界队列（默认 500 条原始样本）
-    → 两个 worker 解码 → 互斥写 stdout → JSON Lines
+    → 工作协程解码（默认 2 个）→ 互斥写入标准输出 → 每行一个 JSON 事件
 ```
+
+下游从标准输出读取事件。启动就绪标记 `ready`、退出时的 `stats` 汇总和错误信息写到标准错误。多个工作协程共享输出端，同一节点同一次启动内可按 `boot_timestamp_ns` 还原观测的时间顺序。
 
 ## 48 字节的事件布局
 
@@ -60,3 +88,14 @@ Perf Event Array 是由 CPU 编号索引的 BPF Map，槽位指向相应 CPU 的
 `SYN_SENT/SYN_RECV/NEW_SYN_RECV` 归入 handshake，`ESTABLISHED` 归入 established。`FIN_WAIT1/2、TIME_WAIT、CLOSE_WAIT、LAST_ACK、CLOSING` 归入 closing。`CLOSE、LISTEN、BOUND_INACTIVE` 和未知值归入 other。阶段描述事件发生时的 socket 状态。例如 CLOSE 可能伴随不同路径，单靠这个值无法解释正常与异常关闭。
 
 UTC 通过一次启动时校准获得，保留原始启动时间能独立检查事件次序。读取两个时钟的时间差、宿主时钟跳变和节点间校时误差都会影响跨节点比较。重启会重置启动时钟。下一阶段可在连接创建、关闭处采集 socket 身份与时间，按节点及启动实例关联，再增加网络命名空间和历史任务映射。当前四元组可能复用，命名空间也可能地址重叠，身份关联不能只依赖四元组或重传发生时的当前进程。
+
+## 维护约定
+
+代码改动影响下表任一项时，在同一次提交中更新对应章节，让读者能从文档找到实际运行的代码。
+
+| 代码改动 | 文档同步位置 |
+|---|---|
+| 新增、拆分或移动模块，改变包依赖、探针生成方式或事件传递路径 | 更新模块依赖图、源码入口和受影响的数据流。 |
+| 改变观测点、内核字段、二进制布局或对外 JSON 字段 | 更新观测对象、事件布局以及从内核字段到输出字段的说明。 |
+| 改变队列、工作协程、丢失计数、时间换算或停止顺序 | 更新对应的默认值、统计口径和退出行为。 |
+| 实现新的身份关联，或验证新的内核兼容路径 | 将已实现的部分写入对应模块和数据流，验证环境与结果链接到[实验记录](experiments.md)。 |
