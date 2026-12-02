@@ -9,4 +9,4 @@ if [[ -d /usr/include/"$multiarch" ]]; then
     includes+=(-I"/usr/include/$multiarch")
 fi
 exec go run github.com/cilium/ebpf/cmd/bpf2go -target amd64 -tags linux \
-    -type retrans_event Probe c/tcpretrans.bpf.c -- -Wall -Werror "${includes[@]}"
+    -type retrans_event -type socket_event Probe c/tcpretrans.bpf.c -- -mcpu=v3 -Wall -Werror "${includes[@]}"

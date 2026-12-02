@@ -10,7 +10,7 @@ generate:
 	go generate ./internal/bpf
 
 # 两个文件由同一次 bpf2go 生成，改 C 或生成脚本后不会误测旧探针。
-$(bpf_outputs) &: internal/bpf/c/tcpretrans.bpf.c scripts/generate.sh go.mod
+$(bpf_outputs) &: internal/bpf/c/tcpretrans.bpf.c internal/bpf/c/lifecycle.h scripts/generate.sh go.mod
 	go generate ./internal/bpf
 
 build: bin/sandbox-net

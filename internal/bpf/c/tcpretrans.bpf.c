@@ -16,15 +16,25 @@ struct trace_event_raw_tcp_event_sk_skb___old {
 	int state;
 	__u16 sport, dport;
 };
+struct trace_event_raw_inet_sock_set_state {
+	const void *skaddr;
+	int oldstate, newstate;
+	__u16 sport, dport, family, protocol;
+	__u8 saddr[4], daddr[4], saddr_v6[16], daddr_v6[16];
+};
+struct ns_common { unsigned int inum; };
+struct net { struct ns_common ns; };
 struct in6_addr___local {
 	union { __u8 u6_addr8[16]; } in6_u;
 };
 struct sock_common {
 	__u16 skc_family;
+	struct { struct net *net; } skc_net;
 	__be32 skc_rcv_saddr, skc_daddr;
 	struct in6_addr___local skc_v6_rcv_saddr, skc_v6_daddr;
 };
-struct sock { struct sock_common __sk_common; };
+struct socket;
+struct sock { struct sock_common __sk_common; struct socket *sk_socket; };
 struct sk_buff { char cb[48]; };
 struct tcp_skb_cb { __u16 tcp_flags; };
 #pragma clang attribute pop
@@ -42,12 +52,17 @@ struct {
 	__uint(type, BPF_MAP_TYPE_PERF_EVENT_ARRAY);
 	__uint(key_size, sizeof(__u32));
 	__uint(value_size, sizeof(__u32));
-} events SEC(".maps");
+} events SEC(".maps"), state_events SEC(".maps");
 
-enum failure_kind { OUTPUT_FAILURE, FIELD_READ_FAILURE };
+enum failure_kind {
+	OUTPUT_FAILURE, FIELD_READ_FAILURE, RETRANS_ID_FAILURE,
+	STATE_OUTPUT_FAILURE, STATE_FIELD_FAILURE, STATE_ID_FAILURE,
+	TRACKER_WRITE_FAILURE, TRACKER_EXPIRED, TRACKER_DISCONTINUITY,
+	TRACKER_REPLACED, FAILURE_COUNT
+};
 struct {
 	__uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);
-	__uint(max_entries, 2);
+	__uint(max_entries, FAILURE_COUNT);
 	__type(key, __u32);
 	__type(value, __u64);
 } failures SEC(".maps");
@@ -67,6 +82,8 @@ static __noinline int submit(void *ctx, struct retrans_event *event)
 	return 0;
 }
 
+#include "lifecycle.h"
+
 // 两种上下文的字段含义相同，字段偏移分别重定位。端口已经由内核转换为主机序。
 #define READ_CONTEXT(type) do {                         \
 	const struct type *tp = ctx;                    \
@@ -80,8 +97,7 @@ static __noinline int submit(void *ctx, struct retrans_event *event)
 	event.state = state;                           \
 } while (0)
 
-SEC("tracepoint/tcp/tcp_retransmit_skb")
-int trace_retransmit(void *ctx)
+static __always_inline int retransmit(void *ctx, int track)
 {
 	struct retrans_event event = { .boot_ns = bpf_ktime_get_boot_ns() };
 	const struct sock *sk;
@@ -125,11 +141,19 @@ int trace_retransmit(void *ctx)
 	default:
 		goto read_error;
 	}
+	if (track)
+		return tracked_retransmit(ctx, sk, &event);
 	return submit(ctx, &event);
 
 read_error:
 	count_failure(FIELD_READ_FAILURE);
 	return 0;
 }
+
+SEC("tracepoint/tcp/tcp_retransmit_skb")
+int trace_retransmit(void *ctx) { return retransmit(ctx, 0); }
+
+SEC("tracepoint/tcp/tcp_retransmit_skb")
+int trace_retransmit_tracked(void *ctx) { return retransmit(ctx, 1); }
 
 char LICENSE[] SEC("license") = "Dual MIT/GPL";

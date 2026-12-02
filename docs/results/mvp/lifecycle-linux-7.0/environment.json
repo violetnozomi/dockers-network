@@ -1,0 +1,10 @@
+{
+  "guest": "QEMU pc, TCG, 2 vCPU, 1024 MiB, no NIC",
+  "kernel": "7.0.0-38-generic",
+  "toolchain": "Go 1.24.13, Clang/LLVM 18.1.3, cilium/ebpf+bpf2go v0.18.0",
+  "tracepoint_socket_cookie_probe": "FnGetSocketCookie for program type TracePoint not supported",
+  "collector_binary_sha256": "29c581703a3e30efc1a0ea6e8c749c3fd1cc72333d7f96b292f909d847df999e",
+  "bpf_elf_sha256": "5d4e32599458ae9662e02b3006c198212e4412c480a775bde960d2f27be09941",
+  "command": "NODE_NAME=sandbox-lifecycle-vm ./scripts/test-lifecycle.sh --output-dir /run/result",
+  "exit_code": 0
+}

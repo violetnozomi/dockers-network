@@ -1,0 +1,137 @@
+{
+  "kernel": "7.0.0-38-generic",
+  "arch": "x86_64",
+  "ipv4": [
+    "198.18.49.149",
+    "198.18.49.150"
+  ],
+  "ipv6": [
+    "2001:db8:44ca:9d61:9abc:def0:1111:2345",
+    "2001:db8:44ca:9d61:abcd:ef01:2222:6789"
+  ],
+  "base_port": 19509,
+  "payload_bytes": 2097152,
+  "client_server_netns": [
+    [
+      4026532131,
+      4026532183
+    ],
+    [
+      4026532235,
+      4026532289
+    ]
+  ],
+  "refused_client_errno": 111,
+  "timeout_control": "application_deadline",
+  "collector_cpu_seconds": 0.1100000000000001,
+  "observation_seconds": 11.677477717,
+  "collector_peak_rss_kib": 59304,
+  "shutdown": {
+    "signal": "SIGTERM",
+    "seconds": 0.11799361599999969,
+    "stats": {
+      "read_samples": 111,
+      "perf_lost_samples": 0,
+      "queue_drops": 0,
+      "decode_errors": 0,
+      "output_events": 111,
+      "output_errors": 0,
+      "helper_output_failures": 0,
+      "field_read_failures": 0,
+      "node": "sandbox-lifecycle-vm",
+      "boot_id": "f60edde4-08f8-4b07-9d8e-297ced851bcf",
+      "collector_session": "79e76510-39b8-4dbe-bce0-eee8d65f5723",
+      "started_at": "2026-12-02T15:59:47.041801951Z",
+      "ended_at": "2026-12-02T15:59:58.744800308Z",
+      "by_source": {
+        "sock/inet_sock_set_state": {
+          "read_samples": 97,
+          "perf_lost_samples": 0,
+          "queue_drops": 0,
+          "decode_errors": 0,
+          "output_events": 97,
+          "output_errors": 0,
+          "helper_output_failures": 0,
+          "field_read_failures": 0,
+          "identity_read_failures": 0,
+          "read_errors": 0,
+          "flush_completed": true
+        },
+        "tcp/tcp_retransmit_skb": {
+          "read_samples": 14,
+          "perf_lost_samples": 0,
+          "queue_drops": 0,
+          "decode_errors": 0,
+          "output_events": 14,
+          "output_errors": 0,
+          "helper_output_failures": 0,
+          "field_read_failures": 0,
+          "identity_read_failures": 0,
+          "read_errors": 0,
+          "flush_completed": true
+        }
+      },
+      "tracker": {
+        "capacity": 8192,
+        "ttl_ns": 86400000000000,
+        "resident_at_stop": 3,
+        "handshakes_pending_at_stop": 1,
+        "expired_at_stop": 0,
+        "map_write_failures": 0,
+        "expired_on_access": 0,
+        "state_discontinuities": 0,
+        "replaced_at_new_open": 0
+      }
+    }
+  },
+  "cases": {
+    "ipv4_normal": [
+      "79e76510-39b8-4dbe-bce0-eee8d65f5723.1"
+    ],
+    "ipv6_normal": [
+      "79e76510-39b8-4dbe-bce0-eee8d65f5723.3"
+    ],
+    "ipv4_syn_retransmit": [
+      "79e76510-39b8-4dbe-bce0-eee8d65f5723.5"
+    ],
+    "ipv6_data_retransmit": [
+      "79e76510-39b8-4dbe-bce0-eee8d65f5723.7"
+    ]
+  },
+  "same_tuple_generations": [
+    [
+      "79e76510-39b8-4dbe-bce0-eee8d65f5723.11",
+      "79e76510-39b8-4dbe-bce0-eee8d65f5723.15"
+    ],
+    [
+      "79e76510-39b8-4dbe-bce0-eee8d65f5723.13",
+      "79e76510-39b8-4dbe-bce0-eee8d65f5723.17"
+    ]
+  ],
+  "preexisting_closes_without_id": 1,
+  "tracker_bounds": {
+    "capacity": {
+      "capacity": 2,
+      "ttl_ns": 86400000000000,
+      "resident_at_stop": 0,
+      "handshakes_pending_at_stop": 0,
+      "expired_at_stop": 0,
+      "map_write_failures": 0,
+      "expired_on_access": 0,
+      "state_discontinuities": 0,
+      "replaced_at_new_open": 0
+    },
+    "close_after_eviction_without_id": 4,
+    "timeout": {
+      "capacity": 8192,
+      "ttl_ns": 300000000,
+      "resident_at_stop": 0,
+      "handshakes_pending_at_stop": 0,
+      "expired_at_stop": 0,
+      "map_write_failures": 0,
+      "expired_on_access": 2,
+      "state_discontinuities": 0,
+      "replaced_at_new_open": 0
+    }
+  }
+}

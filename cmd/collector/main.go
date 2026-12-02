@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"sandbox-net/internal/collector"
 )
@@ -15,6 +16,9 @@ func main() {
 	var cfg collector.Config
 	flag.IntVar(&cfg.Workers, "workers", 2, "number of event processing workers")
 	flag.IntVar(&cfg.QueueSize, "queue-size", 500, "maximum queued perf samples")
+	flag.BoolVar(&cfg.Lifecycle, "lifecycle", false, "trace TCP state changes and correlate local socket generations")
+	flag.UintVar(&cfg.ConnectionCapacity, "connection-capacity", 8192, "maximum local socket generations in lifecycle mode")
+	flag.DurationVar(&cfg.ConnectionTTL, "connection-ttl", 24*time.Hour, "discard generation continuity after this much time between transitions")
 	flag.Parse()
 	if flag.NArg() != 0 {
 		flag.Usage()

@@ -1,6 +1,6 @@
 # sandbox-net 代码架构
 
-第一阶段交付的是单节点 TCP（传输控制协议）重传采集器。内核中的 eBPF 探针读取重传时的连接状态，用户态的 Go 进程把收到的事件逐行写成 JSON。借助这些记录，可以定位哪个节点上的哪个连接在握手、传输或关闭阶段发生了重传处理。容器、Pod 和 Agent 任务的身份关联属于后续阶段。
+节点采集器默认观察 TCP（传输控制协议）重传。启用 `--lifecycle` 后，还会观察连接两端的状态变化，区分主动握手、被动建立、关闭和缺失历史。Go 进程输出逐行 JSON，保留内核观测时刻、节点名称和本次节点启动标识 `boot_id`。
 
 ## 模块与依赖
 
@@ -20,10 +20,10 @@ flowchart LR
 | 模块 | 负责什么 | 源码入口 |
 |---|---|---|
 | 命令行入口 | 读取工作协程数和队列容量，把停止信号传给采集器，指定事件和日志的输出位置。 | [main.go](../cmd/collector/main.go) |
-| 内核探针 | `trace_retransmit` 从连接和待重传报文读取字段，`submit` 将定长记录送入当前 CPU 的 perf 缓冲区。 | [tcpretrans.bpf.c](../internal/bpf/c/tcpretrans.bpf.c) |
-| 探针绑定 | `make generate` 调用 bpf2go，从同一份 C 定义生成内核目标文件和 Go 类型 `ProbeRetransEvent`。生成的 Go 文件用 `go:embed` 将目标文件嵌入采集器。 | [生成脚本](../scripts/generate.sh) · [生成的 Go 绑定](../internal/bpf/probe_x86_bpfel.go) |
+| 内核探针 | `trace_retransmit` 从连接和待重传报文读取字段，状态探针按网络命名空间维护连接代际。两类定长记录各有自己的 perf 缓冲区。 | [重传探针](../internal/bpf/c/tcpretrans.bpf.c) · [状态探针](../internal/bpf/c/lifecycle.h) |
+| 探针绑定 | `make generate` 调用 bpf2go，从同一份 C 定义生成内核目标文件和 Go 类型 `ProbeRetransEvent`、`ProbeSocketEvent`。生成的 Go 文件用 `go:embed` 将目标文件嵌入采集器。 | [生成脚本](../scripts/generate.sh) · [生成的 Go 绑定](../internal/bpf/probe_x86_bpfel.go) |
 | 采集器生命周期 | `Run` 校准时钟，加载探针，先打开 perf 读取器再挂载跟踪点，成功后报告 `ready`。停采时汇总内核计数。 | [collector.go](../internal/collector/collector.go) |
-| 事件处理流水线 | `readEvents` 是有界队列的唯一生产者。`collect` 管理工作协程，串行写出 JSON，协调停止和排空，并记录各环节计数。 | [reader.go](../internal/collector/reader.go) |
+| 事件处理流水线 | 每个来源对应一个读取协程，向共享有界队列投递样本。`collect` 管理工作协程、串行写出 JSON，并在所有生产者退出后关闭队列。 | [reader.go](../internal/collector/reader.go) |
 | 事件解码与输出字段 | `Decoder.Decode` 将二进制记录转换为 `Event`，补上节点和时间。`Event` 定义 JSON 字段，同包的映射表解释 TCP 状态、阶段和标志位。 | [decode.go](../internal/event/decode.go) · [event.go](../internal/event/event.go) |
 
 ## 观测对象
@@ -33,8 +33,8 @@ flowchart LR
 Tracepoint 是内核作者定义的事件，名称表达协议语义，内部结构仍可能改名或扩展。Kprobe 是在指定内核函数上动态安装的探针，更依赖函数名、参数和是否被内联。XDP（驱动接收早期的快速数据路径）适合观察入口数据，TC（流量控制）适合在接口收发处处理包。单看接口上的两个相似报文，还需推断内核是否执行了重传；本阶段直接消费协议栈提供的信号。实验中的 tc 承担注入已知故障的职责。
 
 ```text
-TCP 协议栈 → tcp_retransmit_skb → C 探针
-    → 当前 CPU 的 perf 内核环形缓冲 → 单个 Go 读取器
+TCP 协议栈 → 重传跟踪点 / 可选的连接状态跟踪点
+    → 各来源独立的逐 CPU perf 缓冲 → 每个来源一个 Go 读取器
     → 有界队列（默认 500 条原始样本）
     → 工作协程解码（默认 2 个）→ 互斥写入标准输出 → 每行一个 JSON 事件
 ```
@@ -56,7 +56,13 @@ TCP 协议栈 → tcp_retransmit_skb → C 探针
 | 45 | family | __u8，对齐 1 | socket 的 skc_family。先读完整 __u16，保留 AF_INET=2 / AF_INET6=10。 |
 | 46 | flags | __u16，对齐 2 | 从 skb 的 TCP 控制块读取。旧内核取 1 字节、保留为零的高字节，新内核取主机序 2 字节。位 0…8 对应 FIN、SYN、RST、PSH、ACK、URG、ECE、CWR、AE。 |
 
-本阶段使用全长 IPv6 地址数组也承载 IPv4，省去了把一个小端整数重新解释为网络序地址的步骤。bpf2go 从 ELF 中的类型签名生成 `ProbeRetransEvent`。用户态按这个类型解码，只接受 48…55 字节。额外至多 7 字节来自 perf 样本对齐，解码只消费前 48 字节。
+重传记录使用全长 IPv6 地址数组也承载 IPv4，省去了把一个小端整数重新解释为网络序地址的步骤。bpf2go 从 ELF 中的类型签名生成 `ProbeRetransEvent`。默认重传模式按这个类型解码，接受 48…55 字节。额外至多 7 字节来自 perf 样本对齐，解码只消费前 48 字节。
+
+## 连接生命周期与公开身份
+
+启用 `--lifecycle` 后，重传与状态跟踪点分别输出 80 字节的第 2 版记录。前 48 字节沿用重传布局，后续为本地代际、握手纳秒数、网络命名空间编号、版本、事件种类、旧状态、角色、观测结果和保留字节。Go 根据版本、尺寸和来源验证后输出 `tcp_retransmit` 或 `tcp_state_change`。状态事件中的 `old_state`、`new_state` 描述同一端的变化。[内核定义](../internal/bpf/c/lifecycle.h) · [解码入口](../internal/event/decode.go)
+
+主动端实际观测到 `CLOSE → SYN_SENT → ESTABLISHED` 时才给出 `observed_connect_ns`，单位是两次内核状态通知间的纳秒。被动子 socket 首次从 `SYN_RECV` 进入 `ESTABLISHED` 且内核字段支持判断时，单独记为 passive。仅看到关闭或连续性被打断时保留原始事件，记录未知历史。默认最多保留 8192 个局部代际，超时默认 24 小时。内核映射用 socket 地址和网络命名空间找回历史，公开的 `connection_id` 由本次采集会话标识与递增代际组成。节点重启、采集器重启、网络命名空间不同的记录要分别处理。[生命周期字段和实测](lifecycle.md) · [验收记录](mvp-verification.md)
 
 ## 内核兼容与字段获取
 
@@ -81,13 +87,13 @@ Perf Event Array 是由 CPU 编号索引的 BPF Map，槽位指向相应 CPU 的
 
 后两项用一个逐 CPU 的计数 Map，在卸载探针后读出求和。读取失败时对应项为 `null`，进程返回错误。`helper_output_failures` 与 `perf_lost_samples` 可能反映同一环溢出，分别保留。可核对的用户态恒等式为 `read_samples = queue_drops + decode_errors + output_events + output_errors`。输出故障可能使最后一行只写出一部分。成功计数表示 writer 接收完整记录，磁盘持久性取决于输出设备。
 
-首次停止信号触发摘探针、关闭 Reader、等待唯一生产者退出、排空用户态队列、等待 worker、输出统计、释放程序和 Map。采集边界是已进入用户态队列的样本；未读的内核记录可能丢失。常规退出没有排空超时，仍然打开却停止读取的管道会使写入等待。首次信号后恢复系统默认信号行为，第二次停止信号可以强制结束，代价是未完成的队列和最终统计。
+首次停止信号或任一来源出错时，协调者先摘除所有探针，让各读取器刷新现有记录。所有生产者退出后关闭队列，等工作协程写完，再汇总统计、释放内核对象。`by_source` 单列读取错误和 `flush_completed`。刷新失败或读错误可能使内核记录缺失。常规退出没有排空超时，仍然打开却停止读取的管道会使写入等待。首次信号后恢复系统默认信号行为，第二次停止信号可以强制结束，代价是未完成的队列和最终统计。
 
 ## 阶段、时间与后续关联
 
 `SYN_SENT/SYN_RECV/NEW_SYN_RECV` 归入 handshake，`ESTABLISHED` 归入 established。`FIN_WAIT1/2、TIME_WAIT、CLOSE_WAIT、LAST_ACK、CLOSING` 归入 closing。`CLOSE、LISTEN、BOUND_INACTIVE` 和未知值归入 other。阶段描述事件发生时的 socket 状态。例如 CLOSE 可能伴随不同路径，单靠这个值无法解释正常与异常关闭。
 
-UTC 通过一次启动时校准获得，保留原始启动时间能独立检查事件次序。读取两个时钟的时间差、宿主时钟跳变和节点间校时误差都会影响跨节点比较。重启会重置启动时钟。下一阶段可在连接创建、关闭处采集 socket 身份与时间，按节点及启动实例关联，再增加网络命名空间和历史任务映射。当前四元组可能复用，命名空间也可能地址重叠，身份关联不能只依赖四元组或重传发生时的当前进程。
+UTC 通过一次启动时校准获得，保留原始启动时间能独立检查事件次序。读取两个时钟的时间差、宿主时钟跳变和节点间校时误差都会影响跨节点比较。重启会重置启动时钟。启用连接状态探针时，应优先使用同一节点启动、采集会话和本地代际还原连接。当前四元组可能复用，命名空间也可能地址重叠，身份关联不能只依赖四元组或重传发生时的当前进程。
 
 ## 维护约定
 

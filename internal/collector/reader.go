@@ -9,18 +9,26 @@ import (
 	"os"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/cilium/ebpf/perf"
 	"sandbox-net/internal/event"
 )
 
-// 运行时由 *perf.Reader 实现，测试时可用同样支持 Close 唤醒的内存读取器。
+// Flush 唤醒 Read，使其交付摘钩时各 CPU 环里剩余的记录，最终返回 perf.ErrFlushed。
 type recordReader interface {
 	Read() (perf.Record, error)
+	Flush() error
 	Close() error
 }
 
-type Stats struct {
+type input struct {
+	source string
+	reader recordReader
+	hook   io.Closer
+}
+
+type Counters struct {
 	ReadSamples     uint64  `json:"read_samples"`
 	PerfLostSamples uint64  `json:"perf_lost_samples"`
 	QueueDrops      uint64  `json:"queue_drops"`
@@ -31,47 +39,81 @@ type Stats struct {
 	FieldFailures   *uint64 `json:"field_read_failures"`
 }
 
-// 每次 Read 返回独立的 RawSample；若改用 ReadInto 复用切片，就不能把它直接交给 worker。
-func readEvents(reader recordReader, queue chan<- []byte, stats *Stats) error {
-	defer close(queue) // 唯一的发送者关闭队列，worker 可安全排空。
+type SourceStats struct {
+	Counters
+	IdentityFailures *uint64 `json:"identity_read_failures"`
+	ReadErrors       uint64  `json:"read_errors"`
+	FlushCompleted   bool    `json:"flush_completed"`
+}
+
+type Stats struct {
+	Counters
+	Node      string                  `json:"node"`
+	BootID    string                  `json:"boot_id"`
+	Session   string                  `json:"collector_session"`
+	StartedAt time.Time               `json:"started_at"`
+	EndedAt   time.Time               `json:"ended_at"`
+	BySource  map[string]*SourceStats `json:"by_source"`
+	Tracker   *TrackerStats           `json:"tracker,omitempty"`
+}
+
+type stream struct {
+	input
+	stats   SourceStats
+	bad     atomic.Uint64
+	readErr error
+	closed  bool
+}
+
+type sample struct {
+	stream *stream
+	data   []byte
+}
+
+// 每次 Read 返回独立的 RawSample，队列满只丢本条，下一次 perf 损失通知仍可消费。
+func (s *stream) read(queue chan<- sample) {
 	for {
-		record, err := reader.Read()
-		if err != nil {
-			if errors.Is(err, os.ErrClosed) {
-				return nil
-			}
-			return fmt.Errorf("read perf: %w", err)
-		}
-		if record.LostSamples != 0 {
-			stats.PerfLostSamples += record.LostSamples
-			continue
-		}
-		stats.ReadSamples++
-		select {
-		case queue <- record.RawSample:
+		record, err := s.reader.Read()
+		switch {
+		case errors.Is(err, perf.ErrFlushed):
+			s.stats.FlushCompleted = true
+			return
+		case errors.Is(err, os.ErrClosed):
+			return
+		case err != nil:
+			s.stats.ReadErrors++
+			s.readErr = fmt.Errorf("read %s: %w", s.source, err)
+			return
+		case record.LostSamples != 0:
+			s.stats.PerfLostSamples += record.LostSamples
 		default:
-			stats.QueueDrops++
+			s.stats.ReadSamples++
+			select {
+			case queue <- sample{s, record.RawSample}:
+			default:
+				s.stats.QueueDrops++
+			}
 		}
 	}
 }
 
-// collect 接管已创建的探针链接和 reader，两者分别只关闭一次。
-func collect(ctx context.Context, cfg Config, reader recordReader, hook io.Closer, decoder event.Decoder, output io.Writer) (Stats, error) {
-	queue := make(chan []byte, cfg.QueueSize)
+// collect 接管各个 reader 和 hook。只有协调者在全部生产者退出后关闭共享队列。
+func collect(ctx context.Context, cfg Config, inputs []input, decoder event.Decoder, output io.Writer) (Stats, error) {
+	queue := make(chan sample, cfg.QueueSize)
 	encoder := json.NewEncoder(output)
 	var writerMu sync.Mutex
 	var outputErr error
 	outputFailed := make(chan struct{})
-	var decodedBad, written, writeFailed atomic.Uint64
 	var workers sync.WaitGroup
 	for range cfg.Workers {
 		workers.Add(1)
 		go func() {
 			defer workers.Done()
-			for sample := range queue {
-				item, err := decoder.Decode(sample)
-				if err != nil {
-					decodedBad.Add(1)
+			for raw := range queue {
+				item, err := decoder.Decode(raw.data)
+				s := raw.stream
+				if err != nil || item.Source != s.source {
+					s.bad.Add(1)
 					continue
 				}
 				writerMu.Lock()
@@ -82,34 +124,69 @@ func collect(ctx context.Context, cfg Config, reader recordReader, hook io.Close
 					}
 				}
 				if outputErr == nil {
-					written.Add(1)
+					s.stats.OutputEvents++
 				} else {
-					writeFailed.Add(1)
+					s.stats.OutputErrors++
 				}
 				writerMu.Unlock()
 			}
 		}()
 	}
 
-	var stats Stats
-	var readErr error
-	readerDone := make(chan struct{})
-	go func() {
-		readErr = readEvents(reader, queue, &stats)
-		close(readerDone)
-	}()
+	streams := make([]*stream, len(inputs))
+	var producers sync.WaitGroup
+	firstDone := make(chan struct{}, 1)
+	for i, in := range inputs {
+		s := &stream{input: in}
+		streams[i] = s
+		producers.Add(1)
+		go func() {
+			defer producers.Done()
+			s.read(queue)
+			select {
+			case firstDone <- struct{}{}:
+			default:
+			}
+		}()
+	}
 	select {
 	case <-ctx.Done():
-	case <-readerDone:
+	case <-firstDone:
 	case <-outputFailed:
 	}
-	// 先摘探针，再唤醒 Reader。等待生产者和消费者之后才读它们的最终统计。
-	detachErr := hook.Close()
-	closeErr := reader.Close()
-	<-readerDone
+
+	ended := time.Now().UTC()
+	var cleanup []error
+	for _, s := range streams {
+		cleanup = append(cleanup, s.hook.Close())
+	}
+	for _, s := range streams {
+		if err := s.reader.Flush(); err != nil {
+			// Flush 失败时必须另行唤醒阻塞的 Read。
+			cleanup = append(cleanup, fmt.Errorf("flush %s: %w", s.source, err), s.reader.Close())
+			s.closed = true
+		}
+	}
+	producers.Wait()
+	close(queue)
+	for _, s := range streams {
+		if !s.closed {
+			cleanup = append(cleanup, s.reader.Close())
+		}
+	}
 	workers.Wait()
-	stats.DecodeErrors = decodedBad.Load()
-	stats.OutputEvents = written.Load()
-	stats.OutputErrors = writeFailed.Load()
-	return stats, errors.Join(readErr, outputErr, detachErr, closeErr)
+	stats := Stats{EndedAt: ended, BySource: make(map[string]*SourceStats, len(inputs))}
+	for _, s := range streams {
+		count := &s.stats
+		count.DecodeErrors = s.bad.Load()
+		stats.BySource[s.source] = count
+		stats.ReadSamples += count.ReadSamples
+		stats.PerfLostSamples += count.PerfLostSamples
+		stats.QueueDrops += count.QueueDrops
+		stats.DecodeErrors += count.DecodeErrors
+		stats.OutputErrors += count.OutputErrors
+		stats.OutputEvents += count.OutputEvents
+		cleanup = append(cleanup, s.readErr)
+	}
+	return stats, errors.Join(append(cleanup, outputErr)...)
 }

@@ -12,6 +12,20 @@ import (
 	"github.com/cilium/ebpf"
 )
 
+type ProbeHistory struct {
+	Generation  uint64
+	StartNs     uint64
+	LastNs      uint64
+	SrcAddr     [16]uint8
+	DstAddr     [16]uint8
+	SrcPort     uint16
+	DstPort     uint16
+	Family      uint8
+	State       uint8
+	Role        uint8
+	Established uint8
+}
+
 type ProbeRetransEvent struct {
 	BootNs  uint64
 	SrcAddr [16]uint8
@@ -21,6 +35,25 @@ type ProbeRetransEvent struct {
 	State   uint8
 	Family  uint8
 	Flags   uint16
+}
+
+type ProbeSocketEvent struct {
+	Sample      ProbeRetransEvent
+	Generation  uint64
+	ConnectNs   uint64
+	Netns       uint32
+	Version     uint8
+	Kind        uint8
+	OldState    uint8
+	Role        uint8
+	Observation uint8
+	Reserved    [7]uint8
+}
+
+type ProbeSocketKey struct {
+	Address uint64
+	Netns   uint32
+	Padding uint32
 }
 
 // LoadProbe returns the embedded CollectionSpec for Probe.
@@ -65,21 +98,27 @@ type ProbeSpecs struct {
 //
 // It can be passed ebpf.CollectionSpec.Assign.
 type ProbeProgramSpecs struct {
-	TraceRetransmit *ebpf.ProgramSpec `ebpf:"trace_retransmit"`
+	TraceRetransmit        *ebpf.ProgramSpec `ebpf:"trace_retransmit"`
+	TraceRetransmitTracked *ebpf.ProgramSpec `ebpf:"trace_retransmit_tracked"`
+	TraceState             *ebpf.ProgramSpec `ebpf:"trace_state"`
 }
 
 // ProbeMapSpecs contains maps before they are loaded into the kernel.
 //
 // It can be passed ebpf.CollectionSpec.Assign.
 type ProbeMapSpecs struct {
-	Events   *ebpf.MapSpec `ebpf:"events"`
-	Failures *ebpf.MapSpec `ebpf:"failures"`
+	Connections *ebpf.MapSpec `ebpf:"connections"`
+	Events      *ebpf.MapSpec `ebpf:"events"`
+	Failures    *ebpf.MapSpec `ebpf:"failures"`
+	Sequence    *ebpf.MapSpec `ebpf:"sequence"`
+	StateEvents *ebpf.MapSpec `ebpf:"state_events"`
 }
 
 // ProbeVariableSpecs contains global variables before they are loaded into the kernel.
 //
 // It can be passed ebpf.CollectionSpec.Assign.
 type ProbeVariableSpecs struct {
+	HistoryTtlNs *ebpf.VariableSpec `ebpf:"history_ttl_ns"`
 }
 
 // ProbeObjects contains all objects after they have been loaded into the kernel.
@@ -102,14 +141,20 @@ func (o *ProbeObjects) Close() error {
 //
 // It can be passed to LoadProbeObjects or ebpf.CollectionSpec.LoadAndAssign.
 type ProbeMaps struct {
-	Events   *ebpf.Map `ebpf:"events"`
-	Failures *ebpf.Map `ebpf:"failures"`
+	Connections *ebpf.Map `ebpf:"connections"`
+	Events      *ebpf.Map `ebpf:"events"`
+	Failures    *ebpf.Map `ebpf:"failures"`
+	Sequence    *ebpf.Map `ebpf:"sequence"`
+	StateEvents *ebpf.Map `ebpf:"state_events"`
 }
 
 func (m *ProbeMaps) Close() error {
 	return _ProbeClose(
+		m.Connections,
 		m.Events,
 		m.Failures,
+		m.Sequence,
+		m.StateEvents,
 	)
 }
 
@@ -117,18 +162,23 @@ func (m *ProbeMaps) Close() error {
 //
 // It can be passed to LoadProbeObjects or ebpf.CollectionSpec.LoadAndAssign.
 type ProbeVariables struct {
+	HistoryTtlNs *ebpf.Variable `ebpf:"history_ttl_ns"`
 }
 
 // ProbePrograms contains all programs after they have been loaded into the kernel.
 //
 // It can be passed to LoadProbeObjects or ebpf.CollectionSpec.LoadAndAssign.
 type ProbePrograms struct {
-	TraceRetransmit *ebpf.Program `ebpf:"trace_retransmit"`
+	TraceRetransmit        *ebpf.Program `ebpf:"trace_retransmit"`
+	TraceRetransmitTracked *ebpf.Program `ebpf:"trace_retransmit_tracked"`
+	TraceState             *ebpf.Program `ebpf:"trace_state"`
 }
 
 func (p *ProbePrograms) Close() error {
 	return _ProbeClose(
 		p.TraceRetransmit,
+		p.TraceRetransmitTracked,
+		p.TraceState,
 	)
 }
 

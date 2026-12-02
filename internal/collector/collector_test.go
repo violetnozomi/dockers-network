@@ -20,13 +20,13 @@ type readResult struct {
 	err    error
 }
 type testReader struct {
-	input           chan readResult
-	waiting, closed chan struct{}
-	hookClosed      chan struct{}
+	input                    chan readResult
+	waiting, flushed, closed chan struct{}
+	hookClosed               chan struct{}
 }
 
 func newReader() *testReader {
-	return &testReader{input: make(chan readResult), waiting: make(chan struct{}, 1), closed: make(chan struct{}), hookClosed: make(chan struct{})}
+	return &testReader{input: make(chan readResult), waiting: make(chan struct{}, 1), flushed: make(chan struct{}), closed: make(chan struct{}), hookClosed: make(chan struct{})}
 }
 
 func (r *testReader) Read() (perf.Record, error) {
@@ -39,6 +39,18 @@ func (r *testReader) Read() (perf.Record, error) {
 		return v.record, v.err
 	case <-r.closed:
 		return perf.Record{}, os.ErrClosed
+	case <-r.flushed:
+		return perf.Record{}, perf.ErrFlushed
+	}
+}
+
+func (r *testReader) Flush() error {
+	select {
+	case <-r.hookClosed:
+		close(r.flushed)
+		return nil
+	default:
+		return errors.New("flush before detach")
 	}
 }
 
@@ -65,7 +77,7 @@ func start(ctx context.Context, cfg Config, r *testReader, w io.Writer) <-chan o
 	done := make(chan outcome, 1)
 	go func() {
 		hook := closeFunc(func() error { close(r.hookClosed); return nil })
-		s, err := collect(ctx, cfg, r, hook, event.Decoder{Node: "node", BootEpoch: time.Unix(0, 0)}, w)
+		s, err := collect(ctx, cfg, []input{{event.RetransSource, r, hook}}, event.Decoder{Node: "node", BootEpoch: time.Unix(0, 0)}, w)
 		done <- outcome{s, err}
 	}()
 	return done
@@ -110,7 +122,7 @@ func TestOverloadAndDrain(t *testing.T) {
 	defer cancel()
 	r := newReader()
 	w := &gateWriter{entered: make(chan struct{}), allow: make(chan struct{})}
-	done := start(ctx, Config{1, 1}, r, w)
+	done := start(ctx, Config{Workers: 1, QueueSize: 1}, r, w)
 	r.input <- readResult{record: perf.Record{RawSample: raw(1)}}
 	await(t, w.entered)
 	for _, n := range []uint64{2, 3} {
@@ -136,7 +148,7 @@ func TestOverloadAndDrain(t *testing.T) {
 func TestCancelBlockedRead(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	r := newReader()
-	done := start(ctx, Config{2, 5}, r, io.Discard)
+	done := start(ctx, Config{Workers: 2, QueueSize: 5}, r, io.Discard)
 	await(t, r.waiting)
 	cancel()
 	got := await(t, done)
@@ -149,7 +161,7 @@ func TestWorkersJSONAndReadFailure(t *testing.T) {
 	const total = 160
 	r := newReader()
 	var output bytes.Buffer
-	done := start(context.Background(), Config{4, total + 1}, r, &output)
+	done := start(context.Background(), Config{Workers: 4, QueueSize: total + 1}, r, &output)
 	for n := 1; n <= total; n++ {
 		r.input <- readResult{record: perf.Record{RawSample: raw(uint64(n))}}
 	}
@@ -184,7 +196,7 @@ func (w brokenWriter) Write([]byte) (int, error) { return 0, w.err }
 func TestOutputFailureWakesReader(t *testing.T) {
 	r := newReader()
 	cause := errors.New("output unavailable")
-	done := start(context.Background(), Config{2, 5}, r, brokenWriter{cause})
+	done := start(context.Background(), Config{Workers: 2, QueueSize: 5}, r, brokenWriter{cause})
 	r.input <- readResult{record: perf.Record{RawSample: raw(1)}}
 	got := await(t, done)
 	if !errors.Is(got.err, cause) || got.stats.OutputErrors != 1 || got.stats.OutputEvents != 0 {
@@ -193,7 +205,7 @@ func TestOutputFailureWakesReader(t *testing.T) {
 }
 
 func TestInvalidConfigBeforeKernel(t *testing.T) {
-	for _, cfg := range []Config{{0, 1}, {1, -1}} {
+	for _, cfg := range []Config{{Workers: 0, QueueSize: 1}, {Workers: 1, QueueSize: -1}} {
 		if err := Run(context.Background(), cfg, io.Discard, io.Discard); err == nil {
 			t.Fatalf("accepted %+v", cfg)
 		}
@@ -213,6 +225,7 @@ func (r *batchReader) Read() (perf.Record, error) {
 	return perf.Record{RawSample: r.sample}, nil
 }
 func (*batchReader) Close() error { return nil }
+func (*batchReader) Flush() error { return nil }
 
 func BenchmarkPipeline(b *testing.B) {
 	const batch = 1000
@@ -220,7 +233,7 @@ func BenchmarkPipeline(b *testing.B) {
 	d := event.Decoder{BootEpoch: time.Unix(0, 0), Node: "bench"}
 	for i := 0; i < b.N; i++ {
 		r := &batchReader{batch, sample}
-		stats, err := collect(context.Background(), Config{2, batch}, r, closeFunc(func() error { return nil }), d, io.Discard)
+		stats, err := collect(context.Background(), Config{Workers: 2, QueueSize: batch}, []input{{event.RetransSource, r, closeFunc(func() error { return nil })}}, d, io.Discard)
 		if err != nil || stats.OutputEvents != batch {
 			b.Fatal(err, stats)
 		}

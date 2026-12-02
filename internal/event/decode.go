@@ -12,6 +12,8 @@ import (
 
 type Decoder struct {
 	Node      string
+	BootID    string
+	SessionID string
 	BootEpoch time.Time
 }
 
@@ -32,8 +34,16 @@ func BootEpoch() (time.Time, error) {
 }
 
 var wireSize = binary.Size(bpf.ProbeRetransEvent{})
+var socketWireSize = binary.Size(bpf.ProbeSocketEvent{})
 
 func (d Decoder) Decode(sample []byte) (Event, error) {
+	if len(sample) >= socketWireSize && len(sample) <= socketWireSize+7 {
+		var wire bpf.ProbeSocketEvent
+		if _, err := binary.Decode(sample, binary.LittleEndian, &wire); err != nil {
+			return Event{}, err
+		}
+		return d.socketEvent(wire)
+	}
 	var wire bpf.ProbeRetransEvent
 	// perf 可能在 payload 后附带最多 7 字节的对齐数据。
 	if len(sample) < wireSize || len(sample) > wireSize+7 {
@@ -42,6 +52,10 @@ func (d Decoder) Decode(sample []byte) (Event, error) {
 	if _, err := binary.Decode(sample[:wireSize], binary.LittleEndian, &wire); err != nil {
 		return Event{}, err
 	}
+	return d.base(wire)
+}
+
+func (d Decoder) base(wire bpf.ProbeRetransEvent) (Event, error) {
 	var src, dst netip.Addr
 	var family string
 	switch wire.Family {
@@ -57,20 +71,63 @@ func (d Decoder) Decode(sample []byte) (Event, error) {
 		return Event{}, fmt.Errorf("unknown address family %d", wire.Family)
 	}
 	state, phase := classify(wire.State)
+	var handshake string
+	switch wire.Flags & 0x12 {
+	case 0x02:
+		handshake = "syn"
+	case 0x12:
+		handshake = "syn_ack"
+	}
 	return Event{
-		Type:      "tcp_retransmit",
-		Source:    "tcp/tcp_retransmit_skb",
-		Timestamp: d.BootEpoch.Add(time.Duration(wire.BootNs)).UTC(),
-		BootNS:    wire.BootNs,
-		SrcIP:     src.String(),
-		DstIP:     dst.String(),
-		SrcPort:   wire.SrcPort,
-		DstPort:   wire.DstPort,
-		Protocol:  "TCP",
-		State:     state,
-		Phase:     phase,
-		Flags:     flags(wire.Flags),
-		Family:    family,
-		Node:      d.Node,
+		Type:            "tcp_retransmit",
+		Source:          RetransSource,
+		Timestamp:       d.BootEpoch.Add(time.Duration(wire.BootNs)).UTC(),
+		BootNS:          wire.BootNs,
+		SrcIP:           src.String(),
+		DstIP:           dst.String(),
+		SrcPort:         wire.SrcPort,
+		DstPort:         wire.DstPort,
+		Protocol:        "TCP",
+		State:           state,
+		Phase:           phase,
+		Flags:           flags(wire.Flags),
+		HandshakeSignal: handshake,
+		Family:          family,
+		Node:            d.Node,
+		BootID:          d.BootID,
+		IDSource:        "unknown",
 	}, nil
+}
+
+var roles = [...]string{"unknown", "active", "passive"}
+var observations = [...]string{"history_unknown", "open_started", "established", "closed", "closed_before_established", "duplicate", "transition"}
+
+func (d Decoder) socketEvent(wire bpf.ProbeSocketEvent) (Event, error) {
+	if wire.Version != 2 || (wire.Kind != 1 && wire.Kind != 2) ||
+		int(wire.Role) >= len(roles) || int(wire.Observation) >= len(observations) {
+		return Event{}, fmt.Errorf("invalid socket ABI version=%d kind=%d role=%d observation=%d", wire.Version, wire.Kind, wire.Role, wire.Observation)
+	}
+	item, err := d.base(wire.Sample)
+	if err != nil {
+		return Event{}, err
+	}
+	item.NetNS = wire.Netns
+	item.OpenRole = roles[wire.Role]
+	if wire.Generation != 0 {
+		if d.SessionID == "" || item.NetNS == 0 {
+			return Event{}, fmt.Errorf("socket generation without session or network namespace")
+		}
+		item.ConnectionID = fmt.Sprintf("%s.%d", d.SessionID, wire.Generation)
+		item.IDSource = "socket_generation"
+	}
+	if wire.Kind == 2 {
+		item.Type, item.Source = "tcp_state_change", StateSource
+		item.OldState, _ = classify(wire.OldState)
+		item.NewState = item.State
+		item.Observation = observations[wire.Observation]
+		if item.OpenRole == "active" && item.Observation == "established" {
+			item.ConnectNS = &wire.ConnectNs
+		}
+	}
+	return item, nil
 }

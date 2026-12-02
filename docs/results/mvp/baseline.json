@@ -1,0 +1,74 @@
+{
+  "kernel": "7.0.0-38-generic",
+  "arch": "x86_64",
+  "payload_bytes": 2097152,
+  "baseline_seconds": 0.026968053000000047,
+  "cases": {
+    "A": {
+      "transfer_seconds": 0.012742955000000222,
+      "client": "198.18.38.57",
+      "server": "198.18.38.58",
+      "client_port": 21567,
+      "server_port": 20567,
+      "client_to_server_events": 0
+    },
+    "B": {
+      "transfer_seconds": 0.01873331799999889,
+      "client": "198.18.38.57",
+      "server": "198.18.38.58",
+      "client_port": 21568,
+      "server_port": 20568,
+      "client_to_server_events": 2,
+      "matching_phase_events": 2
+    },
+    "C": {
+      "transfer_seconds": 0.6433797709999993,
+      "client": "198.18.38.57",
+      "server": "198.18.38.58",
+      "client_port": 21569,
+      "server_port": 20569,
+      "client_to_server_events": 8,
+      "matching_phase_events": 8
+    },
+    "D": {
+      "transfer_seconds": 0.013616853000000262,
+      "client": "2001:db8:47f5:8d5d:9abc:def0:1111:2345",
+      "server": "2001:db8:47f5:8d5d:abcd:ef01:2222:6789",
+      "client_port": 21570,
+      "server_port": 20570,
+      "client_to_server_events": 2,
+      "matching_phase_events": 2
+    }
+  },
+  "cpu_seconds_observed": 0.030000000000000027,
+  "observation_seconds": 7.441701833,
+  "peak_rss_kib": 59780,
+  "shutdown": {
+    "signal": "SIGTERM",
+    "seconds": 0.1181462910000004,
+    "stats": {
+      "read_samples": 12,
+      "perf_lost_samples": 0,
+      "queue_drops": 0,
+      "decode_errors": 0,
+      "output_events": 12,
+      "output_errors": 0,
+      "helper_output_failures": 0,
+      "field_read_failures": 0
+    }
+  },
+  "idle_shutdown": {
+    "signal": "SIGINT",
+    "seconds": 0.06651279200000104,
+    "stats": {
+      "read_samples": 0,
+      "perf_lost_samples": 0,
+      "queue_drops": 0,
+      "decode_errors": 0,
+      "output_events": 0,
+      "output_errors": 0,
+      "helper_output_failures": 0,
+      "field_read_failures": 0
+    }
+  }
+}

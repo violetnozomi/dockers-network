@@ -1,0 +1,114 @@
+{
+  "kernel": "6.8.0-31-generic",
+  "arch": "x86_64",
+  "payload_bytes": 2097152,
+  "baseline_seconds": 0.015138110000000538,
+  "cases": {
+    "A": {
+      "transfer_seconds": 0.021233620000000286,
+      "client": "198.19.250.133",
+      "server": "198.19.250.134",
+      "client_port": 23030,
+      "server_port": 22030,
+      "client_to_server_events": 1
+    },
+    "B": {
+      "transfer_seconds": 0.011440340000000049,
+      "client": "198.19.250.133",
+      "server": "198.19.250.134",
+      "client_port": 23031,
+      "server_port": 22031,
+      "client_to_server_events": 2,
+      "matching_phase_events": 2
+    },
+    "C": {
+      "transfer_seconds": 0.6371912699999989,
+      "client": "198.19.250.133",
+      "server": "198.19.250.134",
+      "client_port": 23032,
+      "server_port": 22032,
+      "client_to_server_events": 7,
+      "matching_phase_events": 7
+    },
+    "D": {
+      "transfer_seconds": 0.015460940000000534,
+      "client": "2001:db8:4b90:f0e7:9abc:def0:1111:2345",
+      "server": "2001:db8:4b90:f0e7:abcd:ef01:2222:6789",
+      "client_port": 23033,
+      "server_port": 22033,
+      "client_to_server_events": 2,
+      "matching_phase_events": 2
+    }
+  },
+  "cpu_seconds_observed": 0.030000000000000027,
+  "observation_seconds": 6.6534684,
+  "peak_rss_kib": 49920,
+  "shutdown": {
+    "signal": "SIGTERM",
+    "seconds": 0.06780664000000058,
+    "stats": {
+      "read_samples": 12,
+      "perf_lost_samples": 0,
+      "queue_drops": 0,
+      "decode_errors": 0,
+      "output_events": 12,
+      "output_errors": 0,
+      "helper_output_failures": 0,
+      "field_read_failures": 0,
+      "node": "sandbox-net-vm",
+      "boot_id": "5177c91b-3903-4071-85c8-631142e60899",
+      "collector_session": "e3ac97c2-b115-4f51-93a4-c5e24b276807",
+      "started_at": "2026-12-02T16:01:45.01608948Z",
+      "ended_at": "2026-12-02T16:01:51.6998063Z",
+      "by_source": {
+        "tcp/tcp_retransmit_skb": {
+          "read_samples": 12,
+          "perf_lost_samples": 0,
+          "queue_drops": 0,
+          "decode_errors": 0,
+          "output_events": 12,
+          "output_errors": 0,
+          "helper_output_failures": 0,
+          "field_read_failures": 0,
+          "identity_read_failures": null,
+          "read_errors": 0,
+          "flush_completed": true
+        }
+      }
+    }
+  },
+  "idle_shutdown": {
+    "signal": "SIGINT",
+    "seconds": 0.03597950999999888,
+    "stats": {
+      "read_samples": 0,
+      "perf_lost_samples": 0,
+      "queue_drops": 0,
+      "decode_errors": 0,
+      "output_events": 0,
+      "output_errors": 0,
+      "helper_output_failures": 0,
+      "field_read_failures": 0,
+      "node": "sandbox-net-vm",
+      "boot_id": "5177c91b-3903-4071-85c8-631142e60899",
+      "collector_session": "599aa74e-7128-4d9e-b29d-087089b580d7",
+      "started_at": "2026-12-02T16:01:52.53302569Z",
+      "ended_at": "2026-12-02T16:01:52.74961378Z",
+      "by_source": {
+        "tcp/tcp_retransmit_skb": {
+          "read_samples": 0,
+          "perf_lost_samples": 0,
+          "queue_drops": 0,
+          "decode_errors": 0,
+          "output_events": 0,
+          "output_errors": 0,
+          "helper_output_failures": 0,
+          "field_read_failures": 0,
+          "identity_read_failures": null,
+          "read_errors": 0,
+          "flush_completed": true
+        }
+      }
+    }
+  }
+}
