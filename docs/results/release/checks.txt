@@ -1,0 +1,100 @@
+$ make build
+mkdir -p bin
+CGO_ENABLED=0 go build -buildvcs=false -trimpath -o bin/sandbox-net ./cmd/collector
+exit=0
+
+$ make test
+python3 -m unittest discover -s tests/controlplane -v
+test_all_tools_reuse_server_window_and_do_not_change_input (test_delivery.DeliveryTests.test_all_tools_reuse_server_window_and_do_not_change_input) ... ok
+test_failed_acks_are_visible (test_delivery.DeliveryTests.test_failed_acks_are_visible) ... ok
+test_line_limit_recovers_and_http_is_local (test_delivery.DeliveryTests.test_line_limit_recovers_and_http_is_local) ... ok
+test_live_port_filter_excludes_transport_in_both_directions (test_delivery.DeliveryTests.test_live_port_filter_excludes_transport_in_both_directions) ... ok
+test_model_fallback_retains_first_diagnosis (test_delivery.DeliveryTests.test_model_fallback_retains_first_diagnosis) ... ok
+test_offline_and_step_budget (test_delivery.DeliveryTests.test_offline_and_step_budget) ... ok
+test_queue_full_retry_uses_identical_id_and_drains (test_delivery.DeliveryTests.test_queue_full_retry_uses_identical_id_and_drains) ... ok
+test_read_tools_scope_and_reference_validation (test_delivery.DeliveryTests.test_read_tools_scope_and_reference_validation) ... ok
+test_boot_order_preserved_and_four_tuple_does_not_merge_generations (test_evidence.EvidenceTest.test_boot_order_preserved_and_four_tuple_does_not_merge_generations) ... ok
+test_bounds_and_timezone_validation (test_evidence.EvidenceTest.test_bounds_and_timezone_validation) ... ok
+test_byte_budget_preserves_complete_rows_and_marks_truncation (test_evidence.EvidenceTest.test_byte_budget_preserves_complete_rows_and_marks_truncation) ... ok
+test_candidate_packet_points_cross_nodes_require_same_known_signature (test_evidence.EvidenceTest.test_candidate_packet_points_cross_nodes_require_same_known_signature) ... ok
+test_collector_interval_union_gaps_and_boot_boundary (test_evidence.EvidenceTest.test_collector_interval_union_gaps_and_boot_boundary) ... ok
+test_conntrack_facts_reference_both_tuples_without_claiming_failure (test_evidence.EvidenceTest.test_conntrack_facts_reference_both_tuples_without_claiming_failure) ... ok
+test_coverage_gap_stale_watch_and_host_network_do_not_assign_ip (test_evidence.EvidenceTest.test_coverage_gap_stale_watch_and_host_network_do_not_assign_ip) ... ok
+test_dnat_links_fingerprints_in_both_directions_with_time_reuse_and_missing_data (test_evidence.EvidenceTest.test_dnat_links_fingerprints_in_both_directions_with_time_reuse_and_missing_data) ... ok
+test_existing_v1_database_migrates_in_place_without_losing_evidence (test_evidence.EvidenceTest.test_existing_v1_database_migrates_in_place_without_losing_evidence) ... ok
+test_fault_receipt_includes_scoped_counter_delta_without_assigning_other_flows (test_evidence.EvidenceTest.test_fault_receipt_includes_scoped_counter_delta_without_assigning_other_flows) ... ok
+test_final_node_session_quality_outside_query_overlaps_the_connection (test_evidence.EvidenceTest.test_final_node_session_quality_outside_query_overlaps_the_connection) ... ok
+test_identity_lookup_budget_does_not_hide_colliding_tasks (test_evidence.EvidenceTest.test_identity_lookup_budget_does_not_hide_colliding_tasks) ... ok
+test_ip_reuse_out_of_order_deletion_and_persistent_history (test_evidence.EvidenceTest.test_ip_reuse_out_of_order_deletion_and_persistent_history) ... ok
+test_node_quality_records_preserve_potentially_overlapping_counters (test_evidence.EvidenceTest.test_node_quality_records_preserve_potentially_overlapping_counters) ... ok
+test_node_separation_label_change_and_untrusted_run_hint (test_evidence.EvidenceTest.test_node_separation_label_change_and_untrusted_run_hint) ... ok
+test_packet_remote_endpoint_is_candidate_on_its_observing_node (test_evidence.EvidenceTest.test_packet_remote_endpoint_is_candidate_on_its_observing_node) ... ok
+test_point_quality_on_another_node_cannot_cover_the_task (test_evidence.EvidenceTest.test_point_quality_on_another_node_cannot_cover_the_task) ... ok
+test_real_loopback_refusal_survives_pod_tombstone (test_evidence.EvidenceTest.test_real_loopback_refusal_survives_pod_tombstone) ... ok
+test_refusal_requires_specific_evidence_and_survives_delete (test_evidence.EvidenceTest.test_refusal_requires_specific_evidence_and_survives_delete) ... ok
+test_retention_preserves_unresolved_tombstone_conflict (test_evidence.EvidenceTest.test_retention_preserves_unresolved_tombstone_conflict) ... ok
+test_retention_removes_expired_run_and_leaves_active_baseline (test_evidence.EvidenceTest.test_retention_removes_expired_run_and_leaves_active_baseline) ... ok
+test_runtime_credential_claims_competing_uids_are_ambiguous (test_evidence.EvidenceTest.test_runtime_credential_claims_competing_uids_are_ambiguous) ... ok
+test_same_wall_time_conflict_is_ambiguous (test_evidence.EvidenceTest.test_same_wall_time_conflict_is_ambiguous) ... ok
+test_short_cri_binding_confirms_socket_even_if_local_ip_differs (test_evidence.EvidenceTest.test_short_cri_binding_confirms_socket_even_if_local_ip_differs) ... ok
+test_skew_and_overlapping_uids_give_no_connection_to_either_task (test_evidence.EvidenceTest.test_skew_and_overlapping_uids_give_no_connection_to_either_task) ... ok
+test_truncated_query_and_missing_quality_do_not_assert_health (test_evidence.EvidenceTest.test_truncated_query_and_missing_quality_do_not_assert_health) ... ok
+test_wal_concurrent_replay_and_conflict (test_evidence.EvidenceTest.test_wal_concurrent_replay_and_conflict) ... ok
+test_routes_auth_idempotence_and_read_only_credentials (test_evidence.HTTPTest.test_routes_auth_idempotence_and_read_only_credentials) ... ok
+test_replay_and_scoped_http_tool_call (test_roundtrip.RoundTrip.test_replay_and_scoped_http_tool_call) ... ok
+test_410_mid_list_keeps_previous_inventory_and_gap (test_watch.PodWatchTest.test_410_mid_list_keeps_previous_inventory_and_gap) ... ok
+test_crash_after_remote_ready_before_local_commit_closes_both_uncertain_edges (test_watch.PodWatchTest.test_crash_after_remote_ready_before_local_commit_closes_both_uncertain_edges) ... ok
+test_interrupted_post_is_replayed_with_same_time_and_action_before_relist (test_watch.PodWatchTest.test_interrupted_post_is_replayed_with_same_time_and_action_before_relist) ... ok
+test_paginated_relist_closes_old_uid_only_after_complete_list (test_watch.PodWatchTest.test_paginated_relist_closes_old_uid_only_after_complete_list) ... ok
+test_paginated_version_change_never_marks_ready (test_watch.PodWatchTest.test_paginated_version_change_never_marks_ready) ... ok
+test_pending_host_network_and_unlabeled_pods (test_watch.PodWatchTest.test_pending_host_network_and_unlabeled_pods) ... ok
+test_retry_and_restart_announce_one_stable_gap (test_watch.PodWatchTest.test_retry_and_restart_announce_one_stable_gap) ... ok
+test_watch_bookmark_and_modified_advance_only_acknowledged_version (test_watch.PodWatchTest.test_watch_bookmark_and_modified_advance_only_acknowledged_version) ... ok
+
+----------------------------------------------------------------------
+Ran 45 tests in 2.470s
+
+OK
+go test ./...
+?   	sandbox-net/cmd/collector	[no test files]
+?   	sandbox-net/cmd/path-observer	[no test files]
+?   	sandbox-net/internal/bpf	[no test files]
+ok  	sandbox-net/internal/collector	(cached)
+ok  	sandbox-net/internal/event	(cached)
+ok  	sandbox-net/internal/pathmon	(cached)
+?   	sandbox-net/tests/integration/tcxlinks	[no test files]
+exit=0
+
+$ make test-race
+go test -race ./...
+?   	sandbox-net/cmd/collector	[no test files]
+?   	sandbox-net/cmd/path-observer	[no test files]
+?   	sandbox-net/internal/bpf	[no test files]
+ok  	sandbox-net/internal/collector	(cached)
+ok  	sandbox-net/internal/event	(cached)
+ok  	sandbox-net/internal/pathmon	(cached)
+?   	sandbox-net/tests/integration/tcxlinks	[no test files]
+exit=0
+
+$ go vet ./...
+exit=0
+
+$ go test -count=1 ./...
+?   	sandbox-net/cmd/collector	[no test files]
+?   	sandbox-net/cmd/path-observer	[no test files]
+?   	sandbox-net/internal/bpf	[no test files]
+ok  	sandbox-net/internal/collector	0.003s
+ok  	sandbox-net/internal/event	0.002s
+ok  	sandbox-net/internal/pathmon	0.002s
+?   	sandbox-net/tests/integration/tcxlinks	[no test files]
+exit=0
+
+$ go test -count=1 -race ./...
+?   	sandbox-net/cmd/collector	[no test files]
+?   	sandbox-net/cmd/path-observer	[no test files]
+?   	sandbox-net/internal/bpf	[no test files]
+ok  	sandbox-net/internal/collector	1.021s
+ok  	sandbox-net/internal/event	1.015s
+ok  	sandbox-net/internal/pathmon	1.008s
+?   	sandbox-net/tests/integration/tcxlinks	[no test files]
+exit=0

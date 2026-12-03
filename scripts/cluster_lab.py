@@ -19,7 +19,12 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-IMAGE = "sandbox-net:mvp-v1"
+sys.path.insert(0, str(ROOT))
+from controlplane.shipper import live_ports
+from task_probe import OPEN_PORT, CLOSED_PORT
+
+DEFAULT_PORTS = f"{OPEN_PORT},{CLOSED_PORT}"
+IMAGE = "sandbox-net:mvp-v2"
 NODE_IMAGE = "kindest/node:v1.32.2@sha256:f226345927d7e348497136874b6d207e0b32cc52154ad8323129352923a3142f"
 KUBECTL_SHA = "4f6a959dcc5b702135f8354cc7109b542a2933c46b808b248a214c1f69f817ea"
 SYSTEM = "sandbox-net-system"
@@ -179,7 +184,7 @@ class Lab:
                 "apiVersion": "v1",
                 "kind": "ConfigMap",
                 "metadata": {"name": "sandbox-settings"},
-                "data": {"namespace": self.ns},
+                "data": {"namespace": self.ns, "tcp-ports": self.meta["tcp_ports"]},
             },
             SYSTEM,
         )
@@ -192,6 +197,7 @@ class Lab:
         # kind 的两个逻辑节点共用一个内核，挂一份全局 tracepoint。
         self.kubectl("label", "node", self.name + "-worker", "sandbox-net/observe=true")
         self.kubectl("-n", SYSTEM, "create", "-f", str(ROOT / "deploy/collector.yaml"))
+        self.kubectl("-n", SYSTEM, "rollout", "status", "daemonset/node-collector", "--timeout=120s", timeout=130)
         install_fixture(self)
         for name in ("evidence", "pod-watcher"):
             self.kubectl(
@@ -355,6 +361,9 @@ def install_fixture(lab):
     )
     for name in ("sandbox-target", "sandbox-target-peer"):
         ports = [{"name": "http", "port": 18080}, {"name": "closed", "port": 18081}]
+        extra = lab.meta.get("service_port")
+        if extra and name == "sandbox-target":
+            ports.append({"name": "agent", "port": extra, "targetPort": OPEN_PORT})
         spec = {"selector": labels, "ports": ports}
         if name.endswith("-peer"):
             spec["clusterIP"] = "None"
@@ -466,12 +475,15 @@ def clean_network(lab):
         run(["docker", "network", "rm", network_id])
 
 
-def up(state, storage=None):
+def up(state, storage=None, ports=DEFAULT_PORTS, service_port=None):
+    selected = live_ports(ports, 8443)
+    if service_port is not None and (service_port in (OPEN_PORT, CLOSED_PORT) or service_port not in selected):
+        raise ValueError("additional fixture Service port must be distinct and included in --ports")
     if state.exists():
         raise RuntimeError("up requires a new private state directory")
     state.mkdir(mode=0o700, parents=True)
     name = PREFIX + secrets.token_hex(4)
-    (state / "lab.json").write_text(json.dumps({"cluster": name}))
+    (state / "lab.json").write_text(json.dumps({"cluster": name, "tcp_ports": ",".join(map(str, sorted(selected))), "service_port": service_port}))
     lab = Lab(state)
     existing = run(["kind", "get", "clusters"], env=kind_env()).splitlines()
     if name in existing:
@@ -589,6 +601,9 @@ def main():
         type=Path,
         help="existing scratch filesystem for two private containerd directories",
     )
+    parser.add_argument("--ports", default=os.getenv("SANDBOX_NET_PORTS") or DEFAULT_PORTS,
+                        help="comma-separated TCP application ports for the resident collector")
+    parser.add_argument("--service-port", type=int, help="extra fixture Service port forwarded to TCP/18080")
     args = parser.parse_args()
     if args.action == "build":
         build()
@@ -599,7 +614,7 @@ def main():
     if args.action == "down":
         down(Lab(state))
         return
-    lab = up(state, args.node_storage)
+    lab = up(state, args.node_storage, args.ports, args.service_port)
     if args.action == "up":
         print(
             json.dumps({"context": lab.ctx, "namespace": lab.ns, "state": str(state)})

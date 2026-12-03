@@ -133,6 +133,19 @@ def ports(spec):
     return result
 
 
+def live_ports(spec, evidence_port):
+    selected = ports(spec)
+    if not selected or evidence_port in selected:
+        raise ValueError("configure application ports and reserve the evidence transport port")
+    return selected
+
+
+def matches_ports(event, selected, excluded):
+    endpoints = {event.get("src_port"), event.get("dst_port")}
+    # 先排除上报端口；上报连接的临时源端口也可能恰好在应用白名单里。
+    return excluded not in endpoints and (not selected or bool(selected & endpoints))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--capacity", type=int, default=500)
@@ -147,7 +160,11 @@ def main():
     ):
         parser.error("invalid delivery bounds")
     try:
-        selected_ports = ports(os.getenv("SANDBOX_NET_PORTS", ""))
+        command = args.command[1:] if args.command[:1] == ["--"] else args.command
+        spec = os.getenv("SANDBOX_NET_PORTS", "")
+        target = urlsplit(os.environ["SANDBOX_NET_URL"])
+        transport_port = target.port or (443 if target.scheme == "https" else 80)
+        selected_ports = live_ports(spec, transport_port) if command else ports(spec)
         client = Client(
             os.environ["SANDBOX_NET_URL"],
             os.getenv("SANDBOX_NET_TOKEN", ""),
@@ -155,17 +172,6 @@ def main():
         )
     except (ValueError, OSError, KeyError) as exc:
         parser.error(str(exc))
-    command = args.command[1:] if args.command[:1] == ["--"] else args.command
-    if command and not selected_ports:
-        parser.error(
-            "set SANDBOX_NET_PORTS to the observed application ports for live collection"
-        )
-    target = urlsplit(os.environ["SANDBOX_NET_URL"])
-    if (
-        command
-        and (target.port or (443 if target.scheme == "https" else 80)) in selected_ports
-    ):
-        parser.error("the evidence service port must be outside the observed ports")
     sender = Sender(client, args.capacity, args.attempts, args.drain_seconds)
     stats = {}
     node = os.getenv("NODE_NAME") or socket.gethostname()
@@ -217,11 +223,7 @@ def main():
                     item.get("event_type"), str
                 ):
                     raise ValueError("invalid event")
-                if (
-                    selected_ports
-                    and not {item.get("src_port"), item.get("dst_port")}
-                    & selected_ports
-                ):
+                if not matches_ports(item, selected_ports, transport_port if command else -1):
                     sender.incoming["filtered"] += 1
                     continue
                 sender.offer(item)

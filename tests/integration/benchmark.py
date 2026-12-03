@@ -1,4 +1,4 @@
-"""仅测新建 netns 的 2 MiB 回路，比较开启/关闭采集；每次保留单独的样本和计数。"""
+"""在新建 netns 比较短传输或限时并发连接，比较开启/关闭采集；每次保留单独的样本和计数。"""
 
 import argparse
 from contextlib import ExitStack
@@ -8,14 +8,28 @@ import os
 from pathlib import Path
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 import uuid
 
-from lab import PAYLOAD, shutdown, stop_child, topology, transfer
+from lab import PAYLOAD, expect, shutdown, stop_child, topology, transfer
 
 
-def benchmark(binary, rounds):
+def sustained(ns, dst, port, seconds, workers):
+    peer = str(Path(__file__).with_name("sustained_traffic.py"))
+    args = [dst, str(port), str(seconds), str(workers)]
+    with ExitStack() as stack:
+        server = subprocess.Popen(["ip", "netns", "exec", ns[1], sys.executable, peer, "server", *args],
+                                  stdout=subprocess.PIPE, text=True)
+        stack.callback(stop_child, server)
+        expect(server, "listening")
+        raw = subprocess.check_output(["ip", "netns", "exec", ns[0], sys.executable, peer, "client", *args],
+                                      text=True, timeout=seconds + 25)
+        return json.loads(raw)
+
+
+def benchmark(binary, rounds, seconds=0, workers=4):
     tag = uuid.uuid4().int
     subnet = ipaddress.IPv4Address("198.18.0.0") + 4 * (tag % 32768)
     v4 = tuple(str(subnet + i) for i in (1, 2))
@@ -23,7 +37,8 @@ def benchmark(binary, rounds):
     report = {
         "kernel": os.uname().release,
         "machine": os.uname().machine,
-        "payload_bytes": PAYLOAD,
+        "workload": ({"seconds": seconds, "workers": workers, "bytes_per_connection": 256 * 1024}
+                     if seconds else {"payload_bytes": PAYLOAD}),
         "trials": [],
     }
     with tempfile.TemporaryDirectory() as temp, ExitStack() as stack:
@@ -56,12 +71,12 @@ def benchmark(binary, rounds):
 
                         begin = cpu()
                     started = time.monotonic()
-                    elapsed = transfer(ns, v4, port)
-                    metrics = {
-                        "transfer_seconds": elapsed,
-                        "payload_MiB_s": PAYLOAD / (1024 * 1024) / elapsed,
-                        "session_wall_seconds": time.monotonic() - started,
-                    }
+                    if seconds:
+                        metrics = sustained(ns, v4[1], port, seconds, workers)
+                    else:
+                        elapsed = transfer(ns, v4, port)
+                        metrics = {"transfer_seconds": elapsed, "payload_MiB_s": PAYLOAD / 2**20 / elapsed}
+                    metrics["session_wall_seconds"] = time.monotonic() - started
                     if enabled:
                         metrics["collector_cpu_seconds"] = cpu() - begin
                         status = (
@@ -81,10 +96,14 @@ if __name__ == "__main__":
     p.add_argument("--collector", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--rounds", type=int, default=3)
+    p.add_argument("--seconds", type=int, default=0, help="0 for the short transfer, otherwise 10..300 per trial")
+    p.add_argument("--connections", type=int, default=4, help="concurrent workers for sustained transfer")
     args = p.parse_args()
+    if (args.seconds and not 10 <= args.seconds <= 300) or not 2 <= args.connections <= 32:
+        p.error("sustained trials require 10..300 seconds and 2..32 concurrent workers")
     if not 2 <= args.rounds <= 20 or args.output.exists():
         p.error("use 2..20 trials and a new output path")
-    result = benchmark(args.collector.resolve(), args.rounds)
+    result = benchmark(args.collector.resolve(), args.rounds, args.seconds, args.connections)
     with args.output.open("x") as out:
         json.dump(result, out, indent=2)
         out.write("\n")

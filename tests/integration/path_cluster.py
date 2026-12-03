@@ -4,7 +4,6 @@ import argparse
 from contextlib import ExitStack
 from datetime import datetime, timezone
 import json
-import io
 from pathlib import Path
 import random
 import signal
@@ -14,9 +13,9 @@ import tempfile
 import time
 import uuid
 import sys
-import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from scripts.node_nat import snapshot_on_node
 from controlplane.nat import parse_conntrack
 from path_evidence import observe_tasks, check_queries
 
@@ -56,48 +55,6 @@ def run(*args, payload=None, timeout=35):
     if p.returncode:
         raise RuntimeError(f"{args[:6]}: {p.stderr[-1500:]} {p.stdout[-350:]}")
     return p.stdout
-
-
-def snapshot_on_node(node, original):
-    # 此 kind 节点提供 Python 和 conntrack-tools。将与运行环境相同的查询入口放入临时 zipapp。
-    root = Path(__file__).resolve().parents[2]
-    blob = io.BytesIO()
-    with zipfile.ZipFile(blob, "w") as archive:
-        archive.writestr("controlplane/__init__.py", "")
-        for name in ("client", "shipper", "nat"):
-            path = "controlplane/" + name + ".py"
-            archive.write(root / path, path)
-        archive.writestr("__main__.py", "from controlplane.nat import main\nmain()\n")
-    command = """set -eu
-dir=$(mktemp -d /tmp/sandbox-net-nat.XXXXXX)
-trap 'rm -r "$dir"' EXIT
-cat > "$dir/read.pyz"
-python3 "$dir/read.pyz" "$@"
-"""
-    proc = subprocess.run(
-        [
-            "docker",
-            "exec",
-            "-i",
-            "-e",
-            "NODE_NAME=" + node,
-            node,
-            "sh",
-            "-c",
-            command,
-            "sh",
-            original["src_ip"],
-            str(original["src_port"]),
-            original["dst_ip"],
-            str(original["dst_port"]),
-        ],
-        input=blob.getvalue(),
-        capture_output=True,
-        timeout=10,
-    )
-    if proc.returncode:
-        raise RuntimeError("exact conntrack query: " + proc.stderr.decode()[-500:])
-    return json.loads(proc.stdout)
 
 
 def main():

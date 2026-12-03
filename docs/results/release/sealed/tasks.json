@@ -1,0 +1,83 @@
+{
+  "context": "kind-sandbox-net-lab-8f749565",
+  "namespace": "sandbox-net-task-8f749565",
+  "runs": [
+    {
+      "run_id": "run-10d8157aeceb4440823fad06b46ef29e",
+      "pod_uid": "f383b356-f72e-493d-9471-f48dd5d50558",
+      "pod_ip": "10.244.1.23",
+      "node": "sandbox-net-lab-8f749565-worker",
+      "mode": "tcp",
+      "target": "pod",
+      "outcome": "success",
+      "bound_netns": true,
+      "after_delete": true
+    },
+    {
+      "run_id": "run-1109974331e747018cabee5b81f3f712",
+      "pod_uid": "9c479e2f-f895-4954-a1a0-e4a75d46ac1f",
+      "pod_ip": "10.244.0.9",
+      "node": "sandbox-net-lab-8f749565-control-plane",
+      "mode": "http",
+      "target": "pod",
+      "outcome": "success",
+      "bound_netns": true,
+      "after_delete": true
+    },
+    {
+      "run_id": "run-79383b865e5b4e06a791ea34044d6316",
+      "pod_uid": "c1855a00-c3ba-4ddd-a23e-7ccd594e8a1a",
+      "pod_ip": "10.244.0.10",
+      "node": "sandbox-net-lab-8f749565-control-plane",
+      "mode": "http",
+      "target": "service",
+      "outcome": "success",
+      "bound_netns": true,
+      "after_delete": true
+    },
+    {
+      "run_id": "run-e08f233cb8984800a711831f03711fdf",
+      "pod_uid": "63496ce2-365f-444e-aa8f-4fce2450123f",
+      "pod_ip": "10.244.1.24",
+      "node": "sandbox-net-lab-8f749565-worker",
+      "mode": "refused",
+      "target": "pod",
+      "outcome": "refused",
+      "bound_netns": true,
+      "after_delete": true
+    },
+    {
+      "run_id": "run-5ab355ca07954ac3a6096a31b9ea52a5",
+      "pod_uid": "bceb1e6b-2494-475c-8636-0e33b0b2bc94",
+      "pod_ip": "10.244.0.11",
+      "node": "sandbox-net-lab-8f749565-control-plane",
+      "mode": "dns",
+      "target": "service",
+      "outcome": "success",
+      "bound_netns": true,
+      "after_delete": true
+    },
+    {
+      "run_id": "run-7a88d569f7a24240a1debe6e77da04c9",
+      "pod_uid": "4ec34e79-2793-49dd-93b4-5033faa5016e",
+      "pod_ip": "10.244.1.25",
+      "node": "sandbox-net-lab-8f749565-worker",
+      "mode": "timeout",
+      "target": "pod",
+      "outcome": "timeout",
+      "bound_netns": true,
+      "after_delete": true
+    },
+    {
+      "run_id": "run-322ee311e7f24fb89914586c3aa1281f",
+      "pod_uid": "92d5f20c-7c05-440b-b8d9-b1d9c1f42669",
+      "pod_ip": "10.244.1.26",
+      "node": "sandbox-net-lab-8f749565-worker",
+      "mode": "http",
+      "target": "service",
+      "outcome": "success",
+      "bound_netns": true,
+      "after_delete": true
+    }
+  ]
+}

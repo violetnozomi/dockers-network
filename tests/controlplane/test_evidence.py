@@ -315,6 +315,79 @@ class EvidenceTest(unittest.TestCase):
         self.assertIn("collector_loss_observed", diagnosis["missing_evidence"])
         self.assertEqual(diagnosis["assessment_confidence"], "limited")
 
+    def test_collector_interval_union_gaps_and_boot_boundary(self):
+        self.store.add_pod(pod())
+        self.store.add_event(probe("failure", 20, "refused"))
+        def sample(eid, a=None, b=None, boot="boot-a"):
+            session = None if a is None else {"started_at": stamp(a), "ended_at": stamp(b)}
+            self.store.add_event(dict(event_type="collector_quality", event_id=eid, source="node/shipper",
+                                 node="node-a", boot_id=boot, timestamp=stamp(40), stats={"collector": session}))
+        def coverage():
+            return self.query("quality", start=10, end=45)["quality"]["collector_coverage"]
+        sample("heartbeat")
+        self.assertEqual(coverage()[0]["status"], "unknown")
+        sample("first", 5, 20)
+        sample("overlap", 15, 25)
+        sample("last", 30, 50)
+        self.assertEqual((coverage()[0]["status"], coverage()[0]["covered_ns"]), ("partial", 30_000_000_000))
+        self.assertEqual(len(coverage()[0]["gaps"]), 1)
+        self.assertIn("collector_window_incomplete", self.query("diagnosis", start=10, end=45)["missing_evidence"])
+        sample("other-boot", 25, 30, "boot-b")
+        self.assertEqual([v["status"] for v in coverage()], ["partial", "partial"])
+        sample("bridge", 25, 30)
+        self.assertEqual(coverage()[0]["status"], "complete")
+
+    def test_point_quality_on_another_node_cannot_cover_the_task(self):
+        self.store.add_pod(pod())
+        self.store.add_event(probe("task", 12, "refused"))
+        self.store.add_event(dict(event_type="collector_quality", event_id="unrelated", source="node/shipper",
+                                  node="node-b", boot_id="boot-b", timestamp=stamp(50),
+                                  stats={"collector": {"started_at": stamp(0), "ended_at": stamp(50)}}))
+        result = self.query("diagnosis", start=10, end=40)
+        self.assertEqual(result["quality"]["collector_coverage"][0]["status"], "unknown")
+        self.assertIn("collector_window_incomplete", result["missing_evidence"])
+
+    def test_dnat_links_fingerprints_in_both_directions_with_time_reuse_and_missing_data(self):
+        self.store.add_pod(pod())
+        orig = dict(src_ip="10.1.0.7", dst_ip="10.96.2.1", src_port=33991, dst_port=80)
+        post = dict(orig, dst_ip="10.1.9.8", dst_port=8080)
+        def rev(t):
+            return dict(src_ip=t["dst_ip"], dst_ip=t["src_ip"], src_port=t["dst_port"], dst_port=t["src_port"])
+        self.store.add_event(retrans("ct", 11, event_type="conntrack_observation", source="netfilter/conntrack_get",
+                                     **orig, original=orig, reply=rev(post), translated=True, observer_netns=47))
+        def point(eid, t, addr, node="node-a", seq=9, flags=("SYN",), boot="boot-a"):
+            self.store.add_event(retrans(eid, t, event_type="packet_observation", source="tc/ingress",
+                **addr, seq=seq, ack=12, tcp_flags=list(flags), tcp_data_len=0,
+                node=node, boot_id=boot, ifindex=3, direction="ingress"))
+        def mapping():
+            return self.query("connections")["nat_paths"][0]
+        point("pre", 10, orig)
+        point("stale", 4, post, "node-b")
+        point("wrong-boot", 10, post, boot="old")
+        self.assertEqual(mapping()["status"], "incomplete")
+        point("post", 10.1, post, "node-b")
+        point("return-pre", 10.2, rev(post), "node-b", seq=13, flags=("ACK","SYN"))
+        point("return-post", 10.3, rev(orig), seq=13, flags=("ACK","SYN"))
+        m = mapping()
+        self.assertEqual(m["status"], "candidate")
+        self.assertEqual([(v["direction"], v["original_side_ids"], v["translated_side_ids"]) for v in m["matches"]],
+                         [("forward", ["pre"], ["post"]), ("reverse", ["return-post"], ["return-pre"])])
+        point("retransmission", 10.4, orig)
+        self.assertIn("retransmission_or_repeated_sighting", mapping()["reasons"])
+        point("reused-syn", 10.5, orig, seq=99)
+        self.assertIn("tuple_reuse_or_multiple_handshakes", mapping()["reasons"])
+        self.assertEqual(mapping()["status"], "ambiguous")
+        self.assertEqual(self.query("connections", end=11)["nat_paths"], [])
+        competing = dict(rev(post), src_ip="10.1.9.99")
+        self.store.add_event(retrans("ct-2", 12, event_type="conntrack_observation", source="netfilter/conntrack_get",
+                                     **orig, original=orig, reply=competing, translated=True, observer_netns=47))
+        self.assertIn("competing_conntrack_mappings", mapping()["reasons"])
+        self.store.add_pod(pod(t=13, action="DELETED"))
+        self.store.add_pod(pod("reused", "run-b", 14))
+        point("other-task", 15, orig)
+        self.assertNotIn("other-task", mapping()["points"])
+        self.assertIn("original_endpoint_identity_unresolved", mapping()["reasons"])
+
     def test_conntrack_facts_reference_both_tuples_without_claiming_failure(self):
         self.store.add_pod(pod())
         original = {"src_ip": "10.1.0.7", "dst_ip": "10.96.2.1", "src_port": 33200, "dst_port": 80}

@@ -136,6 +136,10 @@ CREATE INDEX IF NOT EXISTS event_subject ON events(subject_uid) WHERE subject_ui
 CREATE INDEX IF NOT EXISTS event_netns ON events(node,boot,netns,wall) WHERE netns IS NOT NULL;
 CREATE INDEX IF NOT EXISTS binding_run ON events(run_id,until_ns) WHERE kind='pod_netns_binding';
 CREATE INDEX IF NOT EXISTS event_signature ON events(signature,wall) WHERE signature IS NOT NULL;
+CREATE INDEX IF NOT EXISTS packet_tuple_time ON events(src,dst,json_extract(raw,'$.src_port'),
+    json_extract(raw,'$.dst_port'),wall) WHERE kind='packet_observation';
+CREATE INDEX IF NOT EXISTS nat_tuple_time ON events(node,boot,src,dst,json_extract(raw,'$.src_port'),
+    json_extract(raw,'$.dst_port'),json_extract(raw,'$.observer_netns'),wall) WHERE kind='conntrack_observation';
 CREATE INDEX IF NOT EXISTS event_expiry ON events(wall);
 CREATE INDEX IF NOT EXISTS event_boot ON events(node,boot);
 CREATE TABLE IF NOT EXISTS clocks(

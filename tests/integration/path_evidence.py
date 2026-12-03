@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 from controlplane.client import Client
 from controlplane.server import make_server
 from controlplane.shipper import envelope
-from controlplane.store import EvidenceStore
+from controlplane.store import EvidenceStore, instant
 from controlplane.watch import Inventory, Kube, PodWatch
 
 
@@ -115,7 +115,11 @@ def check_queries(clients, report, packets, nat, delete_client):
         )
 
     bounds = dict(start=report["start"], end=report["finish"])
+    # 删除是下一项实验动作。让最后一条事实与身份变动之间至少隔开服务声明的时钟误差。
+    skew = get("quality", **bounds)["quality"]["clock_uncertainty_ns"]
+    time.sleep(max(0, (instant(bounds["end"]) + skew - time.time_ns()) / 1e9))
     before = get("timeline", **bounds)
+    before_nat = get("connections", **bounds)["nat_paths"]
     delete_client()
     deadline = time.monotonic() + 12
     while not any(
@@ -131,8 +135,20 @@ def check_queries(clients, report, packets, nat, delete_client):
         set(ids) != {r["event_id"] for r in before["events"]}
         or nat["event_id"] not in ids
     ):
-        raise RuntimeError("task lost its packet/NAT evidence after Pod deletion")
+        before_ids = {r["event_id"] for r in before["events"]}
+        reasons = {r["event_id"]: r["attribution"]["reason"] for r in after["unassigned"]}
+        raise RuntimeError(f"history mismatch: before={len(before_ids)} after={len(ids)} "
+                           f"missing={[(i, reasons.get(i)) for i in sorted(before_ids-set(ids))[:5]]} "
+                           f"NAT={nat['event_id'] in before_ids}/{nat['event_id'] in ids}")
     conns = get("connections", **bounds)
+    mappings = [p for p in conns["nat_paths"] if p["snapshot_id"] == nat["event_id"]]
+    expected_sequences = set(report["conntrack"]["syn_sequences_before_and_after_dnat"])
+    if len(mappings) != 1 or before_nat != conns["nat_paths"]:
+        raise RuntimeError("DNAT candidate evidence changed after Pod deletion")
+    mapping = mappings[0]
+    if not any(m["direction"] == "forward" and "SYN" in m["tcp_flags"] and m["seq"] in expected_sequences
+               and m["original_side_ids"] and m["translated_side_ids"] for m in mapping["matches"]):
+        raise RuntimeError("task query did not link measured pre/post-translation SYN evidence")
     paths = [
         p for p in conns["sampled_paths"] if len({x["node"] for x in p["points"]}) > 1
     ]
@@ -147,6 +163,7 @@ def check_queries(clients, report, packets, nat, delete_client):
         "same_ids_before_and_after_delete": True,
         "event_ids": ids,
         "nat_event_id": nat["event_id"],
+        "nat_path": mapping,
         "multi_node_path": paths[0],
         "facts": list(dict.fromkeys(f["kind"] for f in diag["facts"])),
         "candidates": [c["kind"] for c in diag["candidates"]],

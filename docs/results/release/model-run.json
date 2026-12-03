@@ -1,0 +1,203 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "weights_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "safetensors_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+  "runtime": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.2.0",
+    "dtype": "bfloat16",
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "decoding": "greedy; schema-constrained tool names and zero-argument read tools; freely generated finish arguments"
+  },
+  "release_image": "sha256:a6c588f90a352bdedfbae757916e4ca71c64d90bc9fa78f1c0a3edb053d20b56",
+  "run_id": "run-f8098f76d97a47638a70e2aa22d7522f",
+  "mode": "model_assisted",
+  "window": {
+    "start": "2026-12-03T05:59:26.599811000Z",
+    "end": "2026-12-03T05:59:33.024356000Z"
+  },
+  "audit": [
+    {
+      "run_id": "run-f8098f76d97a47638a70e2aa22d7522f",
+      "step": 1,
+      "tool": "task_timeline",
+      "window": {
+        "limit": 50,
+        "start": "2026-12-03T05:59:26.599811000Z",
+        "end": "2026-12-03T05:59:33.024356000Z"
+      }
+    },
+    {
+      "run_id": "run-f8098f76d97a47638a70e2aa22d7522f",
+      "step": 2,
+      "tool": "task_connections",
+      "window": {
+        "limit": 50,
+        "start": "2026-12-03T05:59:26.599811000Z",
+        "end": "2026-12-03T05:59:33.024356000Z"
+      }
+    },
+    {
+      "run_id": "run-f8098f76d97a47638a70e2aa22d7522f",
+      "step": 3,
+      "tool": "task_quality",
+      "window": {
+        "limit": 50,
+        "start": "2026-12-03T05:59:26.599811000Z",
+        "end": "2026-12-03T05:59:33.024356000Z"
+      }
+    },
+    {
+      "run_id": "run-f8098f76d97a47638a70e2aa22d7522f",
+      "step": 4,
+      "tool": "finish",
+      "window": {
+        "limit": 50,
+        "start": "2026-12-03T05:59:26.599811000Z",
+        "end": "2026-12-03T05:59:33.024356000Z"
+      }
+    }
+  ],
+  "model_generations": [
+    {
+      "allowed_names": [
+        "task_timeline"
+      ],
+      "generated": "<tool_call>\n{\"name\": \"task_timeline\", \"arguments\": {}}\n</tool_call>",
+      "seconds": 0.08
+    },
+    {
+      "allowed_names": [
+        "task_connections",
+        "task_quality",
+        "finish"
+      ],
+      "generated": "<tool_call>\n{\"name\": \"task_connections\", \"arguments\": {}}\n</tool_call>",
+      "seconds": 0.187
+    },
+    {
+      "allowed_names": [
+        "task_quality",
+        "finish"
+      ],
+      "generated": "<tool_call>\n{\"name\": \"task_quality\", \"arguments\": {}}\n</tool_call>",
+      "seconds": 0.12
+    },
+    {
+      "allowed_names": [
+        "finish"
+      ],
+      "generated": "<tool_call>\n{\"name\": \"finish\", \"arguments\":  {\"kinds\": [\"connection_refused\", \"unestablished_close\"], \"evidence_ids\": [\"31c0687d-ff6c-4520-a291-926e83159fb8-2\", \"0939e0527118eec998a8298256b03af6251423dab74e3e05dfefc55b9f48a01f\"]}\n}\n</tool_call>",
+      "seconds": 1.086
+    }
+  ],
+  "selection": {
+    "kinds": [
+      "connection_refused",
+      "unestablished_close"
+    ],
+    "evidence_ids": [
+      "31c0687d-ff6c-4520-a291-926e83159fb8-2",
+      "0939e0527118eec998a8298256b03af6251423dab74e3e05dfefc55b9f48a01f"
+    ]
+  },
+  "selected_facts": [
+    {
+      "kind": "tcp_state_change",
+      "sources": [
+        "sock/inet_sock_set_state"
+      ],
+      "evidence_ids": [
+        "0939e0527118eec998a8298256b03af6251423dab74e3e05dfefc55b9f48a01f"
+      ],
+      "timestamp": "2026-12-03T05:59:29.454134776Z",
+      "node": "sandbox-net-lab-8f749565-worker",
+      "identity": "confirmed",
+      "phase": "other",
+      "tcp_state": "CLOSE",
+      "old_state": "SYN_SENT",
+      "new_state": "CLOSE",
+      "observation": "closed_before_established",
+      "dst_ip": "10.244.1.5",
+      "dst_port": 18081
+    },
+    {
+      "kind": "task_probe",
+      "sources": [
+        "kubernetes/task-probe"
+      ],
+      "evidence_ids": [
+        "31c0687d-ff6c-4520-a291-926e83159fb8-2"
+      ],
+      "timestamp": "2026-12-03T05:59:29.454165Z",
+      "node": "sandbox-net-lab-8f749565-worker",
+      "identity": "task_reported",
+      "outcome": "refused",
+      "dst_ip": "10.244.1.5",
+      "dst_port": 18081
+    }
+  ],
+  "wide_window_trial": {
+    "mode": "model_assisted",
+    "window": {
+      "start": "2026-12-02T06:05:55.709781295Z",
+      "end": "2026-12-03T06:05:55.709781295Z"
+    },
+    "selection": {
+      "kinds": [],
+      "evidence_ids": []
+    },
+    "audit": [
+      {
+        "run_id": "run-f8098f76d97a47638a70e2aa22d7522f",
+        "step": 1,
+        "tool": "task_timeline",
+        "window": {
+          "limit": 50,
+          "start": "2026-12-02T06:05:55.709781295Z",
+          "end": "2026-12-03T06:05:55.709781295Z"
+        }
+      },
+      {
+        "run_id": "run-f8098f76d97a47638a70e2aa22d7522f",
+        "step": 2,
+        "tool": "task_connections",
+        "window": {
+          "limit": 50,
+          "start": "2026-12-02T06:05:55.709781295Z",
+          "end": "2026-12-03T06:05:55.709781295Z"
+        }
+      },
+      {
+        "run_id": "run-f8098f76d97a47638a70e2aa22d7522f",
+        "step": 3,
+        "tool": "task_quality",
+        "window": {
+          "limit": 50,
+          "start": "2026-12-02T06:05:55.709781295Z",
+          "end": "2026-12-03T06:05:55.709781295Z"
+        }
+      },
+      {
+        "run_id": "run-f8098f76d97a47638a70e2aa22d7522f",
+        "step": 4,
+        "tool": "finish",
+        "window": {
+          "limit": 50,
+          "start": "2026-12-02T06:05:55.709781295Z",
+          "end": "2026-12-03T06:05:55.709781295Z"
+        }
+      }
+    ]
+  },
+  "external_attempts": {
+    "final_selection_verified": false,
+    "first_cli_stderr": "model unavailable or unsupported tool selection: TimeoutError",
+    "native_multi_call_observed": [
+      "task_connections",
+      "task_timeline",
+      "task_quality"
+    ],
+    "native_multi_call_accepted": false
+  }
+}

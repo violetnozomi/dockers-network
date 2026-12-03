@@ -1,0 +1,1 @@
+{"mode": "resident", "configured_tcp_ports": "80,443,8080,18080,18081", "desired": 1, "ready": 1}

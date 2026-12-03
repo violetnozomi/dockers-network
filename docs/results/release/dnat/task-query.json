@@ -1,0 +1,465 @@
+{
+  "run_id": "sandbox-net-path-b46f72489a-client",
+  "pod_uid": "62bda59f-5a20-4f8b-ba47-e9974dd97407",
+  "window": {
+    "start": "2026-12-03T06:01:02.653959+00:00",
+    "end": "2026-12-03T06:01:09.749118+00:00"
+  },
+  "pod_deletion_observed": true,
+  "same_ids_before_and_after_delete": true,
+  "event_ids": [
+    "2de641f9065a088beddd7b5fce227e02a0083483c1727199753c675ebf4540d0",
+    "52ff314dbd1a58976473bac9fe8466945317fcde52e74cb0c1c937b367480d2d",
+    "f81e7a04303aca39f113f0fdabceafb5b105714323ebe7b479944950665c2126",
+    "485ae6eaa3831387cb7de0cf0fa0b9b1b6466229437c926ae48dde6fc0f10861",
+    "b83fc10759783dc204047f3d0071139f1691b87408ed4d837334e22a35b63eba",
+    "5d1791ecab5af0568b9d72be319f298494d4aae0fa779362a484694bc2f1167f",
+    "6208d369f2670ae455914192e71e762308c09dac45b7c25920f3deb18f527197",
+    "5d692c203875bff1f59a739dff9ba81ad61af3274be4e9176bfaa701e3a1945f",
+    "1575aa29b339f26ee001725e66f73097331b646a44fb9353cad75beadc4b8171",
+    "52bd86fdca582986c0ba2581fcd3c08748b2b55d31586eb8fccd4dd3de07cf02",
+    "3e78cd3a5ef6701db70541ce6174a9fae72eb11b7cbfeebb773bfb9d44163bd6",
+    "5717cafe558aa2e66cc74376a9686ca3a8d0bb803dd13772b87fdcdb76c5134b",
+    "c454237265133904d9b70a9bcfcab5c63028dc508dd79921c3a2a6ac6c8c120e",
+    "c7dc52138c873cc87aedf4121ab68ea496723e81449911b2185ddaf1f650b350",
+    "d2ca8b42a226944cde76d1179ef68351ea9841288956794ac2845c7091fcffc5",
+    "791bd5972590f0c7fc1a673789b90c96472220b9b2edb8b546d5a0e913e47b62",
+    "afb2f3c2887335bcd49355b50d96ed59f88e29fe13142db7c1f7a21fa84321d0",
+    "1ea745c2b5228e6d2d7935a52cb510fe6bcd0fb754583b36dc74877ae0d9154c",
+    "cef30e773b71a0f8017ceabbd128470ad3770cc738abc129d525d0f0ee6b48a9",
+    "eb9bc226a8ceed9cec463fa1b19590c818271cca9a6db4139f18fbff2efed6a5",
+    "605bcf31308641cfd0dc86cd162ed5b549f8081a39addf46f4a1bcef579c83fd",
+    "1dea86e7d5fb4ab235f1694f6e68bf3ede594d8dbe9d922fe3e63f7b7a395604",
+    "e5fe68469aa8767a2348138adf0e782e8b2f1f8e639fb1c3556a3bcad3c486a8",
+    "ef2f3c223b52b91d5f2191a0989041789cdb652818fee5fa4ee1adddc9146f17",
+    "be61a8aff93379d6a70e9487fa1b72f52042308a0f74d4c5c4208e86c25c2433",
+    "f90607cc0e69369f285437b241abfcad2fed8882c20e53e18a924f6a8cfb98c7",
+    "ba7eacefce22f58e7d3277f49a5da0f1d26b508a6c5efce860941e3d1a1bc807",
+    "5078d3cfa945c6fadae522541088687a3de375c70f58e71219fcafaec21de4d6",
+    "4febdec0beb0cdf7bdd1f910d78416168c609b0f503e10708984925d52241654",
+    "509a07759afb10454b5ad13f01bd73cbdc77f4069b46c47f670c178df6c9c589",
+    "bc77bbb3dcc01d37300f6c5ceece50620cea71d3b60895ad0a5cca9ed139d9fc",
+    "21a99d968320ad07c905ce1bfb7e49a3fe606ec10eb2bb0b85210711d965cfc7",
+    "cec173a4936fe75bf9c435bf8fe0181e1271c8dca9a713926dca2d3a2151c80a",
+    "cce86358a6af3dcb4b81371df78fbb72271ee600a27d6045e1b376811c836579",
+    "0140bb70ed51d4cfb5f13275d6830c251439bdf6e2197d71b8e8731f4fb9d610",
+    "6515432f10db99d1f551ba0ea99e2498c9cac9df24bb106d8687b73b11c9a473",
+    "529a351d1359c5e3495a19710438189e918b67ebbc50bc3be6ea68653f0bf3d3",
+    "968bd77908bd2157d830ee63dca84292a5de16c5d910a26890f4a33590581021",
+    "8db4ae97841e2b36d75c9907a450413df475abbd320599a4480bd4258ee9e66a"
+  ],
+  "nat_event_id": "8db4ae97841e2b36d75c9907a450413df475abbd320599a4480bd4258ee9e66a",
+  "nat_path": {
+    "snapshot_id": "8db4ae97841e2b36d75c9907a450413df475abbd320599a4480bd4258ee9e66a",
+    "node": "sandbox-net-lab-8f749565-control-plane",
+    "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+    "translation": "dnat",
+    "observer_netns": 4026533370,
+    "original": {
+      "dst_ip": "10.96.109.3",
+      "dst_port": 18180,
+      "protocol": "tcp",
+      "src_ip": "10.244.0.8",
+      "src_port": 29243
+    },
+    "reply": {
+      "dst_ip": "10.244.0.8",
+      "dst_port": 29243,
+      "protocol": "tcp",
+      "src_ip": "10.244.1.14",
+      "src_port": 18180
+    },
+    "window": {
+      "start": "2026-12-03T06:01:03.051822000Z",
+      "end": "2026-12-03T06:01:09.749118000Z"
+    },
+    "pair_tolerance_ns": 2000000000,
+    "status": "candidate",
+    "reasons": [],
+    "matches": [
+      {
+        "direction": "forward",
+        "seq": 4011565099,
+        "ack": 0,
+        "tcp_flags": [
+          "SYN"
+        ],
+        "tcp_data_len": 0,
+        "original_side_ids": [
+          "5078d3cfa945c6fadae522541088687a3de375c70f58e71219fcafaec21de4d6"
+        ],
+        "translated_side_ids": [
+          "e40b983fae8a0164ce0b60cdff5bd53278c3f090608540fb70a0d3b732e25e0a"
+        ]
+      },
+      {
+        "direction": "forward",
+        "seq": 4011565100,
+        "ack": 3228276764,
+        "tcp_flags": [
+          "ACK"
+        ],
+        "tcp_data_len": 0,
+        "original_side_ids": [
+          "509a07759afb10454b5ad13f01bd73cbdc77f4069b46c47f670c178df6c9c589"
+        ],
+        "translated_side_ids": [
+          "afd389326e8b529b632dbdcc4a7024cb4c2fa9c225de33907eab3bcf43a4d38e"
+        ]
+      },
+      {
+        "direction": "forward",
+        "seq": 4011565100,
+        "ack": 3228276764,
+        "tcp_flags": [
+          "ACK",
+          "PSH"
+        ],
+        "tcp_data_len": 4,
+        "original_side_ids": [
+          "bc77bbb3dcc01d37300f6c5ceece50620cea71d3b60895ad0a5cca9ed139d9fc"
+        ],
+        "translated_side_ids": [
+          "23c2d41aea2eea4caf5e33dd354fa7a3dc11654be1d86859d3a7f7d5aead1ff4"
+        ]
+      },
+      {
+        "direction": "forward",
+        "seq": 4011565104,
+        "ack": 3228276766,
+        "tcp_flags": [
+          "ACK"
+        ],
+        "tcp_data_len": 0,
+        "original_side_ids": [
+          "cce86358a6af3dcb4b81371df78fbb72271ee600a27d6045e1b376811c836579"
+        ],
+        "translated_side_ids": [
+          "6656c1a591322853e947f63229e1e0d0a59b89466e58e16e8cbeccf584a698a1"
+        ]
+      },
+      {
+        "direction": "forward",
+        "seq": 4011565104,
+        "ack": 3228276767,
+        "tcp_flags": [
+          "ACK",
+          "FIN"
+        ],
+        "tcp_data_len": 0,
+        "original_side_ids": [
+          "6515432f10db99d1f551ba0ea99e2498c9cac9df24bb106d8687b73b11c9a473"
+        ],
+        "translated_side_ids": [
+          "3ffe9b7fabb93c47672b5711db84c53f1befb92cd197ac5c44758f3db4b84794"
+        ]
+      },
+      {
+        "direction": "reverse",
+        "seq": 3228276763,
+        "ack": 4011565100,
+        "tcp_flags": [
+          "ACK",
+          "SYN"
+        ],
+        "tcp_data_len": 0,
+        "original_side_ids": [
+          "4febdec0beb0cdf7bdd1f910d78416168c609b0f503e10708984925d52241654"
+        ],
+        "translated_side_ids": [
+          "9daa5e1b852ff8dfbce0fbdf6cc6c830c114a0c47e7afff2f83528642a58d458"
+        ]
+      },
+      {
+        "direction": "reverse",
+        "seq": 3228276764,
+        "ack": 4011565104,
+        "tcp_flags": [
+          "ACK"
+        ],
+        "tcp_data_len": 0,
+        "original_side_ids": [
+          "21a99d968320ad07c905ce1bfb7e49a3fe606ec10eb2bb0b85210711d965cfc7"
+        ],
+        "translated_side_ids": [
+          "d143753eca6ca0b2b0c02ba99f5d1e49ffcc75680216a5ce76f6243a4268975c"
+        ]
+      },
+      {
+        "direction": "reverse",
+        "seq": 3228276764,
+        "ack": 4011565104,
+        "tcp_flags": [
+          "ACK",
+          "PSH"
+        ],
+        "tcp_data_len": 2,
+        "original_side_ids": [
+          "cec173a4936fe75bf9c435bf8fe0181e1271c8dca9a713926dca2d3a2151c80a"
+        ],
+        "translated_side_ids": [
+          "d9415f539409ceeba040389457c753d5a7a0442dfbbac77b74936d14ecf4f34a"
+        ]
+      },
+      {
+        "direction": "reverse",
+        "seq": 3228276766,
+        "ack": 4011565104,
+        "tcp_flags": [
+          "ACK",
+          "FIN"
+        ],
+        "tcp_data_len": 0,
+        "original_side_ids": [
+          "0140bb70ed51d4cfb5f13275d6830c251439bdf6e2197d71b8e8731f4fb9d610"
+        ],
+        "translated_side_ids": [
+          "27df55a6d1ebee51ac7572210c40d2f5f8040605a91a795e8c2607b9e4cf93a3"
+        ]
+      },
+      {
+        "direction": "reverse",
+        "seq": 3228276767,
+        "ack": 4011565105,
+        "tcp_flags": [
+          "ACK"
+        ],
+        "tcp_data_len": 0,
+        "original_side_ids": [
+          "529a351d1359c5e3495a19710438189e918b67ebbc50bc3be6ea68653f0bf3d3"
+        ],
+        "translated_side_ids": [
+          "e68b68d5589a415b36c53645d6a03fd19b543a901d03f74532d3ab18a1be5c18"
+        ]
+      }
+    ],
+    "points": {
+      "5078d3cfa945c6fadae522541088687a3de375c70f58e71219fcafaec21de4d6": {
+        "node": "sandbox-net-lab-8f749565-control-plane",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 9,
+        "ifname": "veth647a8bee",
+        "interface_netns": 4026533370,
+        "direction": "ingress",
+        "timestamp": "2026-12-03T06:01:08.964993133Z"
+      },
+      "509a07759afb10454b5ad13f01bd73cbdc77f4069b46c47f670c178df6c9c589": {
+        "node": "sandbox-net-lab-8f749565-control-plane",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 9,
+        "ifname": "veth647a8bee",
+        "interface_netns": 4026533370,
+        "direction": "ingress",
+        "timestamp": "2026-12-03T06:01:08.965099026Z"
+      },
+      "bc77bbb3dcc01d37300f6c5ceece50620cea71d3b60895ad0a5cca9ed139d9fc": {
+        "node": "sandbox-net-lab-8f749565-control-plane",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 9,
+        "ifname": "veth647a8bee",
+        "interface_netns": 4026533370,
+        "direction": "ingress",
+        "timestamp": "2026-12-03T06:01:08.965128308Z"
+      },
+      "cce86358a6af3dcb4b81371df78fbb72271ee600a27d6045e1b376811c836579": {
+        "node": "sandbox-net-lab-8f749565-control-plane",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 9,
+        "ifname": "veth647a8bee",
+        "interface_netns": 4026533370,
+        "direction": "ingress",
+        "timestamp": "2026-12-03T06:01:08.965379989Z"
+      },
+      "6515432f10db99d1f551ba0ea99e2498c9cac9df24bb106d8687b73b11c9a473": {
+        "node": "sandbox-net-lab-8f749565-control-plane",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 9,
+        "ifname": "veth647a8bee",
+        "interface_netns": 4026533370,
+        "direction": "ingress",
+        "timestamp": "2026-12-03T06:01:08.965439577Z"
+      },
+      "e40b983fae8a0164ce0b60cdff5bd53278c3f090608540fb70a0d3b732e25e0a": {
+        "node": "sandbox-net-lab-8f749565-worker",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 15,
+        "ifname": "vethee19d878",
+        "interface_netns": 4026533283,
+        "direction": "egress",
+        "timestamp": "2026-12-03T06:01:08.965060651Z"
+      },
+      "afd389326e8b529b632dbdcc4a7024cb4c2fa9c225de33907eab3bcf43a4d38e": {
+        "node": "sandbox-net-lab-8f749565-worker",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 15,
+        "ifname": "vethee19d878",
+        "interface_netns": 4026533283,
+        "direction": "egress",
+        "timestamp": "2026-12-03T06:01:08.965101959Z"
+      },
+      "23c2d41aea2eea4caf5e33dd354fa7a3dc11654be1d86859d3a7f7d5aead1ff4": {
+        "node": "sandbox-net-lab-8f749565-worker",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 15,
+        "ifname": "vethee19d878",
+        "interface_netns": 4026533283,
+        "direction": "egress",
+        "timestamp": "2026-12-03T06:01:08.965131326Z"
+      },
+      "6656c1a591322853e947f63229e1e0d0a59b89466e58e16e8cbeccf584a698a1": {
+        "node": "sandbox-net-lab-8f749565-worker",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 15,
+        "ifname": "vethee19d878",
+        "interface_netns": 4026533283,
+        "direction": "egress",
+        "timestamp": "2026-12-03T06:01:08.965385297Z"
+      },
+      "3ffe9b7fabb93c47672b5711db84c53f1befb92cd197ac5c44758f3db4b84794": {
+        "node": "sandbox-net-lab-8f749565-worker",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 15,
+        "ifname": "vethee19d878",
+        "interface_netns": 4026533283,
+        "direction": "egress",
+        "timestamp": "2026-12-03T06:01:08.965456889Z"
+      },
+      "4febdec0beb0cdf7bdd1f910d78416168c609b0f503e10708984925d52241654": {
+        "node": "sandbox-net-lab-8f749565-control-plane",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 9,
+        "ifname": "veth647a8bee",
+        "interface_netns": 4026533370,
+        "direction": "egress",
+        "timestamp": "2026-12-03T06:01:08.965087331Z"
+      },
+      "21a99d968320ad07c905ce1bfb7e49a3fe606ec10eb2bb0b85210711d965cfc7": {
+        "node": "sandbox-net-lab-8f749565-control-plane",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 9,
+        "ifname": "veth647a8bee",
+        "interface_netns": 4026533370,
+        "direction": "egress",
+        "timestamp": "2026-12-03T06:01:08.965136242Z"
+      },
+      "cec173a4936fe75bf9c435bf8fe0181e1271c8dca9a713926dca2d3a2151c80a": {
+        "node": "sandbox-net-lab-8f749565-control-plane",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 9,
+        "ifname": "veth647a8bee",
+        "interface_netns": 4026533370,
+        "direction": "egress",
+        "timestamp": "2026-12-03T06:01:08.965369942Z"
+      },
+      "0140bb70ed51d4cfb5f13275d6830c251439bdf6e2197d71b8e8731f4fb9d610": {
+        "node": "sandbox-net-lab-8f749565-control-plane",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 9,
+        "ifname": "veth647a8bee",
+        "interface_netns": 4026533370,
+        "direction": "egress",
+        "timestamp": "2026-12-03T06:01:08.965403686Z"
+      },
+      "529a351d1359c5e3495a19710438189e918b67ebbc50bc3be6ea68653f0bf3d3": {
+        "node": "sandbox-net-lab-8f749565-control-plane",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 9,
+        "ifname": "veth647a8bee",
+        "interface_netns": 4026533370,
+        "direction": "egress",
+        "timestamp": "2026-12-03T06:01:08.965483907Z"
+      },
+      "9daa5e1b852ff8dfbce0fbdf6cc6c830c114a0c47e7afff2f83528642a58d458": {
+        "node": "sandbox-net-lab-8f749565-worker",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 15,
+        "ifname": "vethee19d878",
+        "interface_netns": 4026533283,
+        "direction": "ingress",
+        "timestamp": "2026-12-03T06:01:08.965079266Z"
+      },
+      "d143753eca6ca0b2b0c02ba99f5d1e49ffcc75680216a5ce76f6243a4268975c": {
+        "node": "sandbox-net-lab-8f749565-worker",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 15,
+        "ifname": "vethee19d878",
+        "interface_netns": 4026533283,
+        "direction": "ingress",
+        "timestamp": "2026-12-03T06:01:08.965133333Z"
+      },
+      "d9415f539409ceeba040389457c753d5a7a0442dfbbac77b74936d14ecf4f34a": {
+        "node": "sandbox-net-lab-8f749565-worker",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 15,
+        "ifname": "vethee19d878",
+        "interface_netns": 4026533283,
+        "direction": "ingress",
+        "timestamp": "2026-12-03T06:01:08.965349918Z"
+      },
+      "27df55a6d1ebee51ac7572210c40d2f5f8040605a91a795e8c2607b9e4cf93a3": {
+        "node": "sandbox-net-lab-8f749565-worker",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 15,
+        "ifname": "vethee19d878",
+        "interface_netns": 4026533283,
+        "direction": "ingress",
+        "timestamp": "2026-12-03T06:01:08.965399602Z"
+      },
+      "e68b68d5589a415b36c53645d6a03fd19b543a901d03f74532d3ab18a1be5c18": {
+        "node": "sandbox-net-lab-8f749565-worker",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "ifindex": 15,
+        "ifname": "vethee19d878",
+        "interface_netns": 4026533283,
+        "direction": "ingress",
+        "timestamp": "2026-12-03T06:01:08.965474747Z"
+      }
+    },
+    "truncated": false
+  },
+  "multi_node_path": {
+    "anchor_id": "2de641f9065a088beddd7b5fce227e02a0083483c1727199753c675ebf4540d0",
+    "confidence": "candidate",
+    "points": [
+      {
+        "event_id": "2de641f9065a088beddd7b5fce227e02a0083483c1727199753c675ebf4540d0",
+        "node": "sandbox-net-lab-8f749565-control-plane",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "timestamp": "2026-12-03T06:01:06.132037401Z",
+        "source": "tc/ingress",
+        "ifindex": 9,
+        "ifname": "veth647a8bee",
+        "interface_netns": 4026533370,
+        "direction": "ingress",
+        "packet_len": 74,
+        "gso_segs": 1
+      },
+      {
+        "event_id": "2ad3902808df2b411d41021a4c1882282dbc869c048ae2d42a52a85a7cc41f5f",
+        "node": "sandbox-net-lab-8f749565-worker",
+        "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+        "timestamp": "2026-12-03T06:01:06.132100192Z",
+        "source": "tc/egress",
+        "ifindex": 15,
+        "ifname": "vethee19d878",
+        "interface_netns": 4026533283,
+        "direction": "egress",
+        "packet_len": 74,
+        "gso_segs": 1
+      }
+    ],
+    "match": "directed_tcp_tuple_seq_ack_flags_data_length",
+    "tolerance_ns": 2000000000,
+    "truncated": false
+  },
+  "facts": [
+    "packet_observation",
+    "task_probe",
+    "conntrack_observation"
+  ],
+  "candidates": [
+    "connection_refused",
+    "probe_timeout"
+  ],
+  "truncated": false
+}

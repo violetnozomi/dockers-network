@@ -13,13 +13,14 @@ spec:
         - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
       containers:
         - name: collector
-          image: sandbox-net:mvp-v1
+          image: sandbox-net:mvp-v2
           imagePullPolicy: IfNotPresent
           command: [python3, -m, controlplane.shipper, --, /usr/local/bin/sandbox-net, --lifecycle]
           env:
             - name: NODE_NAME
               valueFrom: {fieldRef: {fieldPath: spec.nodeName}}
-            - {name: SANDBOX_NET_PORTS, value: '18080,18081'}
+            - name: SANDBOX_NET_PORTS
+              valueFrom: {configMapKeyRef: {name: sandbox-settings, key: tcp-ports}}
             - {name: SANDBOX_NET_URL, value: 'https://evidence.sandbox-net-system.svc:8443'}
             - {name: SANDBOX_NET_CA, value: /ca/ca.crt}
             - name: SANDBOX_NET_TOKEN

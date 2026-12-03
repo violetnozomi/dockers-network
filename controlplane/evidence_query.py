@@ -4,7 +4,8 @@ import heapq
 import json
 from collections import Counter, defaultdict
 
-from .store import FOREVER, utc
+from .nat_paths import nat_paths
+from .store import FOREVER, instant, utc
 
 MAX_SNAPSHOTS = 256
 MAX_OVERLAP = 32
@@ -281,7 +282,7 @@ def quality_samples(db, scopes, begin, end, limit):
         # 采集器汇总是节点/启动实例的累计样本，绝不按任务分摊。
         hits = db.execute(
             """SELECT * FROM events WHERE kind='collector_quality' AND node=? AND
-            ((wall>=? AND wall<?) OR (until_ns>=? AND since_ns<?))
+            ((wall>=? AND wall<?) OR (until_ns>? AND since_ns<?))
             ORDER BY wall DESC LIMIT ?""",
             (node, begin, end, begin, end, limit - len(samples) + 1),
         ).fetchall()
@@ -303,6 +304,39 @@ def quality_samples(db, scopes, begin, end, limit):
         if len(samples) > limit:
             return samples[:limit], True
     return samples, False
+
+
+def collector_coverage(db, scopes, samples, begin, end, skew, clipped):
+    # 心跳是一个时点。只有探针实际挂载到摘钩之间的区间才能覆盖查询窗口。
+    sessions = defaultdict(list)
+    for sample in samples:
+        key = (sample["node"], sample["boot_id"])
+        scopes[sample["node"]].add(sample["boot_id"])
+        if "interval" in sample:
+            bounds = sample["interval"]
+            sessions[key].append((max(begin, instant(bounds["start"])), min(end, instant(bounds["end"]))))
+    result = []
+    for node, boots in sorted(scopes.items()):
+        for boot in sorted(boots or {""}):
+            cursor, gaps = begin, []
+            for a, b in sorted(sessions[node, boot]):
+                if a >= b or b <= cursor:
+                    continue
+                if a > cursor:
+                    gaps.append((cursor, a))
+                cursor = b
+            if cursor < end:
+                gaps.append((cursor, end))
+            covered = end - begin - sum(b - a for a, b in gaps)
+            inconsistent = db.execute("SELECT 1 FROM clocks WHERE node=? AND boot=? AND high-low>?",
+                                      (node, boot, 2 * skew)).fetchone() is not None
+            status = "unknown"
+            if covered and not inconsistent:
+                status = "partial" if gaps or clipped else "complete"
+            result.append({"node": node, "boot_id": boot or None, "status": status, "covered_ns": covered,
+                           "gaps": [{"start": utc(a), "end": utc(b)} for a, b in gaps[:16]],
+                           "clock_disagreement": inconsistent, "truncated": clipped or len(gaps) > 16})
+    return result
 
 
 def sampled_paths(db, anchors, begin, end, skew, limit):
@@ -367,8 +401,10 @@ def read_view(db, store, run, view, begin, end, limit):
     rows, clipped = event_inputs(db, run, pods, begin, end, store.skew, limit)
     truncated |= clipped
     assigned, unassigned, anchors = [], [], []
+    mappings = []
     counts = Counter()
     nodes = {p["node"] for p in pods if p["node"]}
+    boots = defaultdict(set)
     for row in ordered(rows):
         match = attribute(db, store, row, run)
         if not match:
@@ -383,7 +419,11 @@ def read_view(db, store, run, view, begin, end, limit):
             unassigned.append(item)
             continue
         nodes.add(row["node"])
+        if row["boot"]:
+            boots[row["node"]].add(row["boot"])
         assigned.append(item)
+        if row["kind"] == "conntrack_observation":
+            mappings.append((row, match["pod_uid"]))
         if row["signature"]:
             anchors.append(row)
     result = {"run_id": run, "truncated": truncated}
@@ -408,20 +448,28 @@ def read_view(db, store, run, view, begin, end, limit):
         )
     if view in ("diagnosis", "connections"):
         paths, clipped = sampled_paths(db, anchors, begin, end, store.skew, limit)
-        result.update(connections=connections(assigned), sampled_paths=paths, truncated=truncated or clipped)
+        translations, nat_clipped = nat_paths(
+            db, mappings, lambda r: attribute(db, store, r, run), begin, end, store.skew, limit
+        )
+        result.update(connections=connections(assigned), sampled_paths=paths, nat_paths=translations,
+                      truncated=truncated or clipped or nat_clipped)
     if view == "connections":
         return result
 
     namespaces = sorted({p["namespace"] for p in pods})
     coverage = [watch_coverage(db, ns, begin, end, store.ttl) for ns in namespaces[:16]]
     q, clipped = quality_samples(db, sorted(nodes)[:32], begin, end, min(32, limit))
+    scopes = {node: boots[node] for node in sorted(nodes)[:32]}
+    node_coverage = collector_coverage(db, scopes, q, begin, end, store.skew, clipped)
     result["truncated"] |= (
-        clipped or len(nodes) > 32 or len(namespaces) > 16 or any(c["truncated"] for c in coverage)
+        clipped or len(nodes) > 32 or len(namespaces) > 16
+        or any(c["truncated"] for c in coverage + node_coverage)
     )
     quality = {
         "identity_counts": dict(counts),
         "metadata_coverage": coverage,
         "collector_samples": q,
+        "collector_coverage": node_coverage,
         "clock_uncertainty_ns": store.skew,
         "watch_ttl_ns": store.ttl,
         "truncated": result["truncated"],
@@ -429,5 +477,5 @@ def read_view(db, store, run, view, begin, end, limit):
     }
     result["quality"] = quality
     if view == "diagnosis":
-        result.update(diagnose(assigned, quality))
+        result.update(diagnose(assigned, quality, result["nat_paths"]))
     return result

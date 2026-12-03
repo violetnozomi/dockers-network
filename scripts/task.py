@@ -17,17 +17,18 @@ import uuid
 from cluster_lab import (
     IMAGE,
     ROOT,
+    SYSTEM,
     Lab,
     container_security,
     install_signal_handler,
     pod_security,
-    run,
 )
-from task_probe import MODES, TARGETS
+from task_probe import CLOSED_PORT, OPEN_PORT, MODES, TARGETS
 from task_fault import handshake_loss
 
 sys.path.insert(0, str(ROOT))
 from controlplane.client import Client, RequestError
+from task_observe import inspect_binding, observation
 
 
 def utc():
@@ -38,7 +39,7 @@ def utc():
     )
 
 
-def manifest(lab, name, run_id, mode, target, placement, sync):
+def manifest(lab, name, run_id, mode, target, placement, sync, port=None):
     refs = {
         "POD_UID": "metadata.uid",
         "POD_NAMESPACE": "metadata.namespace",
@@ -50,6 +51,8 @@ def manifest(lab, name, run_id, mode, target, placement, sync):
         for key, path in refs.items()
     ]
     command = ["python3", "/app/task_probe.py", mode, "--target", target]
+    if port is not None:
+        command.extend(["--port", str(port)])
     if sync:
         command.append("--sync")
     return {
@@ -117,71 +120,6 @@ def delete_owned(lab, name, uid):
     raise RuntimeError("owned Pod deletion timeout")
 
 
-def inspect_binding(lab, name, uid, node):
-    # 只读本次 kind 节点。CRI sandbox UID 与 PID、进程启动时间、netns、boot ID 在任务前后各读取一次。
-    if node not in {lab.name + "-worker", lab.name + "-control-plane"}:
-        raise RuntimeError("unexpected kind node")
-    base = [
-        "docker",
-        "exec",
-        node,
-        "crictl",
-        "--runtime-endpoint=unix:///run/containerd/containerd.sock",
-    ]
-    sandboxes = json.loads(
-        run(
-            base + ["pods", "--namespace", lab.ns, "--name", name, "-o", "json"],
-            timeout=4,
-        )
-    )
-    matched = [
-        s
-        for s in sandboxes["items"]
-        if s["metadata"]["uid"] == uid and s["state"] == "SANDBOX_READY"
-    ]
-    if len(matched) != 1:
-        raise RuntimeError("no unique live CRI sandbox for Pod UID")
-    sid = matched[0]["id"]
-    info = json.loads(run(base + ["inspectp", sid], timeout=4))
-    status = info["status"]
-    if (
-        status["metadata"]["uid"],
-        status["state"],
-        status["metadata"]["namespace"],
-        status["metadata"]["name"],
-    ) != (uid, "SANDBOX_READY", lab.ns, name):
-        raise RuntimeError("CRI sandbox identity changed")
-    pid = int(info["info"]["pid"])
-    if pid <= 0:
-        raise RuntimeError("CRI sandbox PID unavailable")
-    read_process = (
-        "import json,pathlib,sys; p=pathlib.Path('/proc')/sys.argv[1]; "
-        "print(json.dumps([pathlib.Path('/proc/sys/kernel/random/boot_id').read_text().strip(), "
-        "(p/'ns/net').stat().st_ino, (p/'stat').read_text().rsplit(')',1)[1].split()[19]]))"
-    )
-    boot, inode, start_tick = json.loads(
-        run(
-            ["docker", "exec", node, "python3", "-c", read_process, str(pid)], timeout=4
-        )
-    )
-    netns_path = next(
-        (
-            v["path"]
-            for v in info["info"]["runtimeSpec"]["linux"]["namespaces"]
-            if v["type"] == "network"
-        ),
-        "",
-    )
-    return {
-        "netns_path": netns_path,
-        "sandbox_id": sid,
-        "sandbox_pid": pid,
-        "sandbox_start_tick": start_tick,
-        "boot_id": boot,
-        "netns_inode": inode,
-    }
-
-
 def gate(lab, name, which):
     if which not in ("start", "exit"):
         raise ValueError("invalid task gate")
@@ -216,7 +154,7 @@ def logs(lab, name, uid, run_id, node):
     return events
 
 
-def get_binding(lab, name, uid, run_id, node, fault):
+def get_binding(lab, name, uid, run_id, node, fault, observe=None):
     wait_phase(lab, name, uid, {"Running"})
     try:
         before = inspect_binding(lab, name, uid, node)
@@ -238,7 +176,7 @@ def get_binding(lab, name, uid, run_id, node, fault):
     experiment = (
         handshake_loss(lab, node, before) if fault else contextlib.nullcontext(None)
     )
-    with experiment as receipt:
+    with (observe or contextlib.nullcontext()) as session, experiment as receipt:
         gate(lab, name, "start")
         deadline = time.monotonic() + 12
         while time.monotonic() < deadline:
@@ -275,8 +213,8 @@ def get_binding(lab, name, uid, run_id, node, fault):
                 node=node,
                 timestamp=start,
                 valid_until=end,
-            ), receipt
-        return None, receipt
+            ), receipt, session
+        return None, receipt, session
     finally:
         gate(lab, name, "exit")
 
@@ -292,17 +230,25 @@ def send(client, event):
 
 
 def view(client, run_id, kind, start, end):
-    query = urllib.parse.urlencode({"start": start, "end": end, "limit": 200})
+    params = {k: v for k, v in (("start", start), ("end", end), ("limit", 200)) if v is not None}
+    query = urllib.parse.urlencode(params)
     return client.request("GET", f"/v1/tasks/{run_id}/{kind}?{query}")
 
 
-def execute(lab, reader, writer, mode, target, placement, slot=None, bind=False):
+def execute(lab, reader, writer, mode, target, placement, slot=None, bind=False, port=None, observe_seconds=None):
+    if port is not None and (target != "service" or port != lab.meta.get("service_port")
+                             or mode not in ("http", "tcp")):
+        raise ValueError("--port requires the configured extra fixture Service port and an HTTP or TCP task")
+    if observe_seconds is not None:
+        if mode == "dns" or not 1 <= observe_seconds <= 20:
+            raise ValueError("integrated TCP observation requires 1..20 seconds")
+        bind = True
     if mode == "timeout":
         target, bind = "pod", True
     run_id = "run-" + uuid.uuid4().hex
     name = "probe-" + (slot or run_id[-12:])
     start = utc()
-    pod = lab.create(manifest(lab, name, run_id, mode, target, placement, bind), lab.ns)
+    pod = lab.create(manifest(lab, name, run_id, mode, target, placement, bind, port), lab.ns)
     uid, node = pod["metadata"]["uid"], pod["spec"]["nodeName"]
     record = {
         "run_id": run_id,
@@ -318,11 +264,22 @@ def execute(lab, reader, writer, mode, target, placement, slot=None, bind=False)
     report_path = lab.state / "runs" / (run_id + ".json")
     report_path.parent.mkdir(exist_ok=True, mode=0o700)
     try:
-        binding, fault = (
-            get_binding(lab, name, uid, run_id, node, mode == "timeout")
+        observe = None
+        if observe_seconds:
+            if target == "service":
+                ip = lab.obj("-n", lab.ns, "get", "service", "sandbox-target")["spec"]["clusterIP"]
+            else:
+                ip = lab.obj("-n", lab.ns, "get", "pod", "sandbox-target")["status"]["podIP"]
+            observed_port = port or (CLOSED_PORT if mode == "refused" else OPEN_PORT)
+            dest = f"[{ip}]:{observed_port}" if ":" in ip else f"{ip}:{observed_port}"
+            observe = observation(lab, run_id, uid, dest, observe_seconds, writer)
+        binding, fault, session = (
+            get_binding(lab, name, uid, run_id, node, mode == "timeout", observe)
             if bind
-            else (None, None)
+            else (None, None, None)
         )
+        if session:
+            record["live_observation"] = session
         pod = wait_phase(lab, name, uid, {"Succeeded"})
         events = logs(lab, name, uid, run_id, node)
         if (
@@ -416,7 +373,7 @@ def execute(lab, reader, writer, mode, target, placement, slot=None, bind=False)
 def main():
     install_signal_handler()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("run", "query", "demo"))
+    parser.add_argument("action", choices=("run", "query", "collector", "observe", "demo"))
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--mode", choices=MODES, default="http")
     parser.add_argument("--target", choices=tuple(TARGETS), default="service")
@@ -427,10 +384,24 @@ def main():
         help="verify the lifetime of the Pod's CRI network namespace",
     )
     parser.add_argument("--run-id")
+    parser.add_argument("--start", help="UTC history window start")
+    parser.add_argument("--end", help="UTC history window end")
+    parser.add_argument("--port", type=int, help="extra fixture Service port for an HTTP/TCP task")
+    parser.add_argument("--seconds", type=int, help="live session duration (1..120, or 1..20 for run)")
+    parser.add_argument("--endpoint", help="live observation of an exact IP:port or [IPv6]:port")
+    parser.add_argument("--pod-uid", help="expected live task Pod UID")
     args = parser.parse_args()
     os.umask(0o077)
     lab = Lab(args.state)
     lab.verify()
+    if args.action == "collector":
+        ds = lab.obj("-n", SYSTEM, "get", "daemonset", "node-collector")
+        settings = lab.obj("-n", SYSTEM, "get", "configmap", "sandbox-settings")
+        print(json.dumps({"mode": "resident", "configured_tcp_ports": settings["data"]["tcp-ports"],
+                          "desired": ds["status"]["desiredNumberScheduled"], "ready": ds["status"].get("numberReady", 0)}))
+        return
+    if args.action == "observe" and not all((args.run_id, args.pod_uid, args.endpoint, args.seconds)):
+        parser.error("observe requires --run-id, --pod-uid, --endpoint and --seconds")
     with lab.evidence_url() as url:
         reader = Client(
             url,
@@ -439,19 +410,16 @@ def main():
             timeout=6,
         )
         if args.action == "query":
-            if not args.run_id or not re.fullmatch(r"run-[0-9a-f]{32}", args.run_id):
-                parser.error("query requires a task --run-id from this lab")
-            record = json.loads(
-                (lab.state / "runs" / (args.run_id + ".json")).read_text()
-            )
-            print(
-                json.dumps(
-                    view(
-                        reader, args.run_id, "diagnosis", record["start"], record["end"]
-                    ),
-                    indent=2,
-                )
-            )
+            if not args.run_id or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,62}", args.run_id):
+                parser.error("query requires a valid --run-id")
+            if bool(args.start) != bool(args.end):
+                parser.error("specify both --start and --end for a historical interval")
+            start, end = args.start, args.end
+            saved = lab.state / "runs" / (args.run_id + ".json")
+            if not start and saved.is_file():
+                record = json.loads(saved.read_text())
+                start, end = record["start"], record["end"]
+            print(json.dumps(view(reader, args.run_id, "diagnosis", start, end), indent=2))
             reader.close()
             return
         writer = Client(
@@ -461,30 +429,36 @@ def main():
             timeout=6,
         )
         try:
-            cases = (
-                [(args.mode, args.target, args.placement)]
-                if args.action == "run"
-                else [
-                    ("tcp", "pod", "same"),
-                    ("http", "pod", "cross"),
-                    ("http", "service", "cross"),
-                    ("refused", "pod", "same"),
-                    ("dns", "service", "cross"),
-                    ("timeout", "pod", "same"),
+            if args.action == "observe":
+                with observation(lab, args.run_id, args.pod_uid, args.endpoint, args.seconds, writer) as session:
+                    print("path observer ready", file=sys.stderr, flush=True)
+                print(json.dumps(session, indent=2))
+                return
+            cases = [(args.mode, args.target, args.placement, args.port, args.seconds)]
+            if args.action == "demo":
+                cases = [
+                    ("tcp", "pod", "same", None, None),
+                    ("http", "pod", "cross", None, None),
+                    ("http", "service", "cross", None, None),
+                    ("refused", "pod", "same", None, None),
+                    ("dns", "service", "cross", None, None),
+                    ("timeout", "pod", "same", None, None),
                 ]
-            )
+                if extra := lab.meta.get("service_port"):
+                    cases.append(("http", "service", "same", extra, 5))
             outcomes = []
-            for mode, target, placement in cases:
+            for mode, target, placement, port, seconds in cases:
                 row = execute(
-                    lab,
-                    reader,
-                    writer,
-                    mode,
-                    target,
-                    placement,
+                    lab, reader, writer, mode, target, placement,
                     "demo" if args.action == "demo" else None,
-                    args.bind_netns or args.action == "demo",
+                    args.bind_netns or args.action == "demo", port, seconds,
                 )
+                if args.action == "demo" and port:
+                    session = row["live_observation"]
+                    raw = [item["raw"] for item in row["timeline"]["events"]]
+                    if not session["events"] or not any(e["event_type"] == "tcp_state_change"
+                                                       and e["dst_port"] == port for e in raw):
+                        raise RuntimeError("extra Service port lacked task packet or resident TCP state evidence")
                 outcome = row["events"][1]["outcome"]
                 outcomes.append(
                     {

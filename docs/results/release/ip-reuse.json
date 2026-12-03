@@ -1,0 +1,368 @@
+{
+  "cluster": "sandbox-net-lab-8f749565",
+  "namespace": "sandbox-net-task-8f749565",
+  "same_pod_name": "probe-ip-reuse",
+  "pod_ip": "10.244.1.19",
+  "allocator": "kindnet/host-local",
+  "short_lived_completed_pods": 248,
+  "runs": [
+    {
+      "run_id": "run-fa3441e87d534986a8997c71e54b99f0",
+      "pod_uid": "13072055-fb4f-4b83-bd61-5751e03af1bd",
+      "mode": "refused",
+      "events": [
+        {
+          "event_type": "task_probe",
+          "source": "kubernetes/task-probe",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "pod_uid": "13072055-fb4f-4b83-bd61-5751e03af1bd",
+          "run_id": "run-fa3441e87d534986a8997c71e54b99f0",
+          "event_id": "13072055-fb4f-4b83-bd61-5751e03af1bd-1",
+          "timestamp": "2026-12-03T06:01:42.720809Z",
+          "outcome": "started",
+          "detail": "refused sandbox-target-peer.sandbox-net-task-8f749565.svc"
+        },
+        {
+          "event_type": "task_probe",
+          "source": "kubernetes/task-probe",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "pod_uid": "13072055-fb4f-4b83-bd61-5751e03af1bd",
+          "run_id": "run-fa3441e87d534986a8997c71e54b99f0",
+          "event_id": "13072055-fb4f-4b83-bd61-5751e03af1bd-2",
+          "timestamp": "2026-12-03T06:01:42.726458Z",
+          "outcome": "refused",
+          "detail": "connect returned ECONNREFUSED (errno 111)",
+          "dst_ip": "10.244.1.5",
+          "dst_port": 18081,
+          "protocol": "tcp",
+          "src_ip": "10.244.1.19",
+          "src_port": 52312
+        },
+        {
+          "event_type": "task_probe",
+          "source": "kubernetes/task-probe",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "pod_uid": "13072055-fb4f-4b83-bd61-5751e03af1bd",
+          "run_id": "run-fa3441e87d534986a8997c71e54b99f0",
+          "event_id": "13072055-fb4f-4b83-bd61-5751e03af1bd-3",
+          "timestamp": "2026-12-03T06:01:42.726512Z",
+          "outcome": "finished",
+          "detail": "refused complete"
+        }
+      ],
+      "pod_history": [
+        {
+          "action": "ADDED",
+          "container_ids": [],
+          "host_network": false,
+          "ips": [],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:01:40.522192Z",
+          "resource_version": "1088",
+          "run_id": "run-fa3441e87d534986a8997c71e54b99f0",
+          "uid": "13072055-fb4f-4b83-bd61-5751e03af1bd",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:01:40.522192000Z",
+          "valid_until": "2026-12-03T06:01:40.529864000Z"
+        },
+        {
+          "action": "MODIFIED",
+          "container_ids": [],
+          "host_network": false,
+          "ips": [],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:01:40.529864Z",
+          "resource_version": "1089",
+          "run_id": "run-fa3441e87d534986a8997c71e54b99f0",
+          "uid": "13072055-fb4f-4b83-bd61-5751e03af1bd",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:01:40.529864000Z",
+          "valid_until": "2026-12-03T06:01:41.019157000Z"
+        },
+        {
+          "action": "MODIFIED",
+          "container_ids": [
+            "containerd://22b37100b98b2592de66e566e40046a0f7c3ab0341b98e2aec43cbaae2e82e02"
+          ],
+          "host_network": false,
+          "ips": [
+            "10.244.1.19"
+          ],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:01:41.019157Z",
+          "resource_version": "1093",
+          "run_id": "run-fa3441e87d534986a8997c71e54b99f0",
+          "uid": "13072055-fb4f-4b83-bd61-5751e03af1bd",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:01:41.019157000Z",
+          "valid_until": "2026-12-03T06:01:45.023551000Z"
+        },
+        {
+          "action": "MODIFIED",
+          "container_ids": [
+            "containerd://22b37100b98b2592de66e566e40046a0f7c3ab0341b98e2aec43cbaae2e82e02"
+          ],
+          "host_network": false,
+          "ips": [
+            "10.244.1.19"
+          ],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:01:45.023551Z",
+          "resource_version": "1100",
+          "run_id": "run-fa3441e87d534986a8997c71e54b99f0",
+          "uid": "13072055-fb4f-4b83-bd61-5751e03af1bd",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:01:45.023551000Z",
+          "valid_until": "2026-12-03T06:01:46.079472000Z"
+        },
+        {
+          "action": "MODIFIED",
+          "container_ids": [
+            "containerd://22b37100b98b2592de66e566e40046a0f7c3ab0341b98e2aec43cbaae2e82e02"
+          ],
+          "host_network": false,
+          "ips": [
+            "10.244.1.19"
+          ],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:01:46.079472Z",
+          "resource_version": "1101",
+          "run_id": "run-fa3441e87d534986a8997c71e54b99f0",
+          "uid": "13072055-fb4f-4b83-bd61-5751e03af1bd",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:01:46.079472000Z",
+          "valid_until": "2026-12-03T06:01:46.389486000Z"
+        },
+        {
+          "action": "MODIFIED",
+          "container_ids": [
+            "containerd://22b37100b98b2592de66e566e40046a0f7c3ab0341b98e2aec43cbaae2e82e02"
+          ],
+          "host_network": false,
+          "ips": [
+            "10.244.1.19"
+          ],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:01:46.389486Z",
+          "resource_version": "1104",
+          "run_id": "run-fa3441e87d534986a8997c71e54b99f0",
+          "uid": "13072055-fb4f-4b83-bd61-5751e03af1bd",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:01:46.389486000Z",
+          "valid_until": "2026-12-03T06:01:46.397074000Z"
+        },
+        {
+          "action": "DELETED",
+          "container_ids": [
+            "containerd://22b37100b98b2592de66e566e40046a0f7c3ab0341b98e2aec43cbaae2e82e02"
+          ],
+          "host_network": false,
+          "ips": [
+            "10.244.1.19"
+          ],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:01:46.397074Z",
+          "resource_version": "1105",
+          "run_id": "run-fa3441e87d534986a8997c71e54b99f0",
+          "uid": "13072055-fb4f-4b83-bd61-5751e03af1bd",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:01:46.397074000Z",
+          "valid_until": null
+        }
+      ]
+    },
+    {
+      "run_id": "run-e47c4b6e7fb7417193d0ff8e9490abbb",
+      "pod_uid": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3",
+      "mode": "tcp",
+      "events": [
+        {
+          "event_type": "task_probe",
+          "source": "kubernetes/task-probe",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "pod_uid": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3",
+          "run_id": "run-e47c4b6e7fb7417193d0ff8e9490abbb",
+          "event_id": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3-1",
+          "timestamp": "2026-12-03T06:03:42.658422Z",
+          "outcome": "started",
+          "detail": "tcp sandbox-target-peer.sandbox-net-task-8f749565.svc"
+        },
+        {
+          "event_type": "task_probe",
+          "source": "kubernetes/task-probe",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "pod_uid": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3",
+          "run_id": "run-e47c4b6e7fb7417193d0ff8e9490abbb",
+          "event_id": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3-2",
+          "timestamp": "2026-12-03T06:03:42.662932Z",
+          "outcome": "success",
+          "detail": "TCP connect returned success",
+          "dst_ip": "10.244.1.5",
+          "dst_port": 18080,
+          "protocol": "tcp",
+          "src_ip": "10.244.1.19",
+          "src_port": 60020
+        },
+        {
+          "event_type": "task_probe",
+          "source": "kubernetes/task-probe",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "pod_uid": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3",
+          "run_id": "run-e47c4b6e7fb7417193d0ff8e9490abbb",
+          "event_id": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3-3",
+          "timestamp": "2026-12-03T06:03:42.663006Z",
+          "outcome": "finished",
+          "detail": "tcp complete"
+        }
+      ],
+      "pod_history": [
+        {
+          "action": "ADDED",
+          "container_ids": [],
+          "host_network": false,
+          "ips": [],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:03:39.752509Z",
+          "resource_version": "3924",
+          "run_id": "run-e47c4b6e7fb7417193d0ff8e9490abbb",
+          "uid": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:03:39.752509000Z",
+          "valid_until": "2026-12-03T06:03:39.760423000Z"
+        },
+        {
+          "action": "MODIFIED",
+          "container_ids": [],
+          "host_network": false,
+          "ips": [],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:03:39.760423Z",
+          "resource_version": "3925",
+          "run_id": "run-e47c4b6e7fb7417193d0ff8e9490abbb",
+          "uid": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:03:39.760423000Z",
+          "valid_until": "2026-12-03T06:03:40.905758000Z"
+        },
+        {
+          "action": "MODIFIED",
+          "container_ids": [
+            "containerd://d26be10b9d5cf017187daec8ce252a7b6b87c096b75aab058f2dfc9795906467"
+          ],
+          "host_network": false,
+          "ips": [
+            "10.244.1.19"
+          ],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:03:40.905758Z",
+          "resource_version": "3931",
+          "run_id": "run-e47c4b6e7fb7417193d0ff8e9490abbb",
+          "uid": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:03:40.905758000Z",
+          "valid_until": "2026-12-03T06:03:44.919747000Z"
+        },
+        {
+          "action": "MODIFIED",
+          "container_ids": [
+            "containerd://d26be10b9d5cf017187daec8ce252a7b6b87c096b75aab058f2dfc9795906467"
+          ],
+          "host_network": false,
+          "ips": [
+            "10.244.1.19"
+          ],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:03:44.919747Z",
+          "resource_version": "3938",
+          "run_id": "run-e47c4b6e7fb7417193d0ff8e9490abbb",
+          "uid": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:03:44.919747000Z",
+          "valid_until": "2026-12-03T06:03:45.977142000Z"
+        },
+        {
+          "action": "MODIFIED",
+          "container_ids": [
+            "containerd://d26be10b9d5cf017187daec8ce252a7b6b87c096b75aab058f2dfc9795906467"
+          ],
+          "host_network": false,
+          "ips": [
+            "10.244.1.19"
+          ],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:03:45.977142Z",
+          "resource_version": "3940",
+          "run_id": "run-e47c4b6e7fb7417193d0ff8e9490abbb",
+          "uid": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:03:45.977142000Z",
+          "valid_until": "2026-12-03T06:03:46.370921000Z"
+        },
+        {
+          "action": "MODIFIED",
+          "container_ids": [
+            "containerd://d26be10b9d5cf017187daec8ce252a7b6b87c096b75aab058f2dfc9795906467"
+          ],
+          "host_network": false,
+          "ips": [
+            "10.244.1.19"
+          ],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:03:46.370921Z",
+          "resource_version": "3941",
+          "run_id": "run-e47c4b6e7fb7417193d0ff8e9490abbb",
+          "uid": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:03:46.370921000Z",
+          "valid_until": "2026-12-03T06:03:46.378047000Z"
+        },
+        {
+          "action": "DELETED",
+          "container_ids": [
+            "containerd://d26be10b9d5cf017187daec8ce252a7b6b87c096b75aab058f2dfc9795906467"
+          ],
+          "host_network": false,
+          "ips": [
+            "10.244.1.19"
+          ],
+          "name": "probe-ip-reuse",
+          "namespace": "sandbox-net-task-8f749565",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "observed_at": "2026-12-03T06:03:46.378047Z",
+          "resource_version": "3942",
+          "run_id": "run-e47c4b6e7fb7417193d0ff8e9490abbb",
+          "uid": "39b1fd08-78c4-407f-8a9c-43fe6ab6b7d3",
+          "source": "kubernetes/watch",
+          "valid_from": "2026-12-03T06:03:46.378047000Z",
+          "valid_until": null
+        }
+      ]
+    }
+  ]
+}

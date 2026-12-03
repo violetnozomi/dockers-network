@@ -27,7 +27,7 @@ class Fixture(BaseHTTPRequestHandler):
         self.wfile.write(b"ok\n")
 
 
-def run(mode, target):
+def run(mode, target, port=None):
     seq = 0
     common = {
         "event_type": "task_probe",
@@ -56,7 +56,7 @@ def run(mode, target):
         print(json.dumps(event, separators=(",", ":")), flush=True)
 
     host = f"{TARGETS[target]}.{os.environ['POD_NAMESPACE']}.svc"
-    port = CLOSED_PORT if mode == "refused" else OPEN_PORT
+    port = port or (CLOSED_PORT if mode == "refused" else OPEN_PORT)
     fields = {}
     emit("started", f"{mode} {host}")
     try:
@@ -126,6 +126,7 @@ if __name__ == "__main__":
         help="wait for the trusted runner before and after the probe",
     )
     parser.add_argument("--target", choices=tuple(TARGETS), default="service")
+    parser.add_argument("--port", type=int, choices=range(1, 65536), metavar="PORT")
     args = parser.parse_args()
     if args.mode == "serve":
         with ThreadingHTTPServer(("0.0.0.0", OPEN_PORT), Fixture) as server:
@@ -134,6 +135,6 @@ if __name__ == "__main__":
     else:
         if args.sync:
             wait_gate("start")
-        run(args.mode, args.target)
+        run(args.mode, args.target, args.port)
         if args.sync:
             wait_gate("exit")

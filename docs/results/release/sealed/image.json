@@ -1,0 +1,19 @@
+{
+  "tag": "sandbox-net:mvp-v2",
+  "image_id": "sha256:a6c588f90a352bdedfbae757916e4ca71c64d90bc9fa78f1c0a3edb053d20b56",
+  "cluster": "sandbox-net-lab-8f749565",
+  "pods": [
+    {
+      "name": "evidence-65dfdc8d4f-4ffpr",
+      "image_id": "sha256:a6c588f90a352bdedfbae757916e4ca71c64d90bc9fa78f1c0a3edb053d20b56"
+    },
+    {
+      "name": "node-collector-cdf2x",
+      "image_id": "sha256:a6c588f90a352bdedfbae757916e4ca71c64d90bc9fa78f1c0a3edb053d20b56"
+    },
+    {
+      "name": "pod-watcher-7f4d99d888-qm48g",
+      "image_id": "sha256:a6c588f90a352bdedfbae757916e4ca71c64d90bc9fa78f1c0a3edb053d20b56"
+    }
+  ]
+}

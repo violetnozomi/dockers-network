@@ -42,6 +42,19 @@ python3 scripts/cluster_lab.py down --state "$lab_dir"
 - 节点采集器需要读取节点 tracepoint、perf 和 BTF，部署使用 privileged，关闭 ServiceAccount 自动挂载。Downward API 提供 `NODE_NAME`。DaemonSet 的 `sandbox-net/observe=true` 只选择显式指定的节点。本实验中两个 kind 节点共用宿主内核和全局 tracepoint，所以只给 worker 贴标签，避免同一内核事件重复。不同独立内核的实际节点可逐台选择。采集器代表所在观测节点，跨逻辑节点的 socket 归属根据能够核对的证据决定。
 - 本实验网络插件为 kindnet。任务适配器的允许清单和权限限制由代码、Pod 安全设置实现。此环境未验证 Kubernetes NetworkPolicy 的强制隔离。若改用其他集群，需另行审查已有网络插件、策略能力、动态卷、RBAC、证书与观测节点；本项目的自动化只操作自己创建且校验过的 kind 集群。[Kubernetes NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/)
 
+## 常驻与按需操作
+
+`cluster_lab.py up --ports 80,443,8080,18080,18081 --service-port 8080` 在创建私有集群时写入 `sandbox-settings` ConfigMap。集合至少包含一个有效 TCP 端口，不能包含证据服务使用的端口。单独部署时设置同名 ConfigMap 中的 `tcp-ports` 键并让 DaemonSet 重新创建 Pod，新进程才会读取新值。现有部署中 Service 和后端都使用 8443。如更改传输端口，应为这条链路统一预留专用端口。可选实验 Service 把额外端口转发给原 TCP/18080 后端。
+
+| 操作 | 对象与结果 |
+|---|---|
+| `task.py collector --state DIR` | 查看常驻采集器的已配置端口和 DaemonSet 就绪数。 |
+| `task.py run --state DIR --mode http --target service --placement same --port 8080 --seconds 5` | 在任务真正发请求前挂载观察器，同时保存连接、接口记录和可读到的连接跟踪快照。集成任务允许 1–20 秒。 |
+| `task.py observe --state DIR --run-id RUN --pod-uid UID --endpoint IP:PORT --seconds 10` | 观察已有运行中任务的未来报文。接受 IPv4 或括号包裹的 IPv6 地址，限时 1–120 秒，拒绝已删除、身份改变或共享宿主网络的 Pod。 |
+| `task.py query --state DIR --run-id RUN` | 从证据库读取历史诊断。本地有任务记录时采用原窗口，也可指定两个 UTC 边界。任务 Pod 可以已删除。 |
+
+实时入口仅对通过私有 kubeconfig、集群 UID 和命名空间 UID 校验的本项目 kind 实验开放。助手采用只读根文件系统、独立 PID 空间、Docker 默认安全过滤和 `no-new-privileges`。它只挂入一个已核实的网络命名空间文件，为进入该空间、TCX 和 perf 读取显式保留 SYS_ADMIN、NET_ADMIN、BPF、PERFMON 四项能力。助手不携带 Kubernetes 或证据服务令牌，操作者在助手退出后负责上报。路径探针仅观察包头，结束时释放自己创建的链接。可选的受控故障由独立实验脚本实施。[操作实现](../scripts/task_observe.py)
+
 ## 排查
 
 使用私有 kubeconfig 可查看 `sandbox-net-system` 的 Pod、`deployment/pod-watcher` 日志、`daemonset/node-collector` 日志及 PVC 状态。`node-collector` 的 `ready` 表示探针已挂载。若任务正常但证据报告缺少质量样本，先核对查询区间、15 秒量级的采样节奏以及退出统计。若 watcher 未就绪，查看系统 namespace 的 `pod-watch-client` 挂载、任务 namespace 的 RoleBinding 和服务 TLS；watcher 就绪文件只在已确认完整列表后建立。若出现 `Pending` 和磁盘压力，检查 Docker 分区可用空间与 StorageClass。

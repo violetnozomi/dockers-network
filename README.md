@@ -26,6 +26,26 @@ python3 scripts/task.py query --state artifacts/lab-01 --run-id "$RUN_ID"
 python3 scripts/cluster_lab.py down --state artifacts/lab-01
 ```
 
+## 实际 Agent 端口与按任务观测
+
+常驻采集器默认上报 TCP/18080、18081。用 `SANDBOX_NET_PORTS` 提供逗号分隔的应用端口。证据服务的 TCP/8443 是保留端口，上报连接双向排除。下面的实验还增加 TCP/8080 测试服务入口，运行原有六项任务和一次带限时观测的 HTTP 请求。
+
+```bash
+make demo LAB_STATE=artifacts/release-01 SANDBOX_NET_PORTS=80,443,8080,18080,18081 LAB_SERVICE_PORT=8080
+```
+
+需要手工观测时，先执行 `make image`，并用下面的 `up` 保留实验集群。常驻状态、实时观测与历史诊断统一从 `scripts/task.py` 进入。
+
+```bash
+python3 scripts/cluster_lab.py up --state artifacts/live-01 --ports 443,8080,18080,18081 --service-port 8080
+python3 scripts/task.py collector --state artifacts/live-01
+python3 scripts/task.py run --state artifacts/live-01 --mode http --target service --placement same --port 8080 --seconds 5
+python3 scripts/task.py query --state artifacts/live-01 --run-id "$RUN_ID"
+python3 scripts/cluster_lab.py down --state artifacts/live-01
+```
+
+`run` 输出运行标识。对于仍在运行的现有任务，用 `observe --state ... --run-id ... --pod-uid ... --endpoint IP:端口 --seconds 10`。历史 `query` 可使用已保存的运行窗口或显式 `--start` 和 `--end`。部署权限、复现实验和封版测试见[操作说明](docs/kubernetes.md)及[封版验收](docs/release-verification.md)。
+
 ## 单独构建和运行节点采集器
 
 在本项目根目录执行。运行目标为 Linux x86_64。构建使用 Go 1.23 及以上版本，实测 Go 1.24.13、Clang/LLVM 18.1.3、libbpf 开发头文件 1.3.0 和 GNU Make 4.3。Go 模块和 bpf2go 都固定为 `github.com/cilium/ebpf v0.18.0`。内核需要可读的 BTF（描述内核类型和字段的二进制信息）、对应的 Tracepoint、perf 和 eBPF 权限。

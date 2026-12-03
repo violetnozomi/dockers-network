@@ -56,10 +56,11 @@ integration-flannel: bin/path-observer
 image: $(bpf_outputs) $(path_outputs)
 	python3 scripts/cluster_lab.py build
 
-export LAB_STATE LAB_STORAGE
+export LAB_STATE LAB_STORAGE SANDBOX_NET_PORTS LAB_SERVICE_PORT
 demo: image
 	@set -- demo --state "$${LAB_STATE:-artifacts/demo-run}"; \
 	if [ -n "$$LAB_STORAGE" ]; then set -- "$$@" --node-storage "$$LAB_STORAGE"; fi; \
+	if [ -n "$$LAB_SERVICE_PORT" ]; then set -- "$$@" --service-port "$$LAB_SERVICE_PORT"; fi; \
 	python3 scripts/cluster_lab.py "$$@"
 
 clean:

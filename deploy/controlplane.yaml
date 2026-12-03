@@ -58,7 +58,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: api
-          image: sandbox-net:mvp-v1
+          image: sandbox-net:mvp-v2
           imagePullPolicy: IfNotPresent
           command: [python3, -m, controlplane.server, --db, /data/evidence.sqlite, --host, 0.0.0.0, --port, '8443', --max-db-mib, '128', --tls-cert, /tls/tls.crt, --tls-key, /tls/tls.key]
           env:
@@ -89,7 +89,7 @@ spec:
       securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532, seccompProfile: {type: RuntimeDefault}}
       containers:
         - name: watch
-          image: sandbox-net:mvp-v1
+          image: sandbox-net:mvp-v2
           imagePullPolicy: IfNotPresent
           command: [python3, -m, controlplane.watch, --ready-file, /tmp/watch-ready]
           readinessProbe: {exec: {command: [test, -f, /tmp/watch-ready]}, periodSeconds: 2}

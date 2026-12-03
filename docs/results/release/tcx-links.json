@@ -1,0 +1,115 @@
+{
+  "run_id": "run-b066d38e822040d8ad0a4720ad566362",
+  "pod_uid": "4da856ff-6580-4689-9ec3-031d6d463d86",
+  "endpoint": "10.96.216.118:18080",
+  "baseline": {
+    "egress": [],
+    "ingress": []
+  },
+  "interrupt": {
+    "during": {
+      "egress": [
+        106
+      ],
+      "ingress": [
+        105
+      ]
+    },
+    "after": {
+      "egress": [],
+      "ingress": []
+    },
+    "exit_code": 143
+  },
+  "deadline": {
+    "during": {
+      "egress": [
+        108
+      ],
+      "ingress": [
+        107
+      ]
+    },
+    "after": {
+      "egress": [],
+      "ingress": []
+    },
+    "exit_code": 0
+  },
+  "session": {
+    "run_id": "run-b066d38e822040d8ad0a4720ad566362",
+    "pod_uid": "4da856ff-6580-4689-9ec3-031d6d463d86",
+    "endpoint": "10.96.216.118:18080",
+    "seconds": 5,
+    "node": "sandbox-net-lab-8f749565-worker",
+    "netns_inode": 4026534068,
+    "events": [
+      "ac916eb0f2ef5a3dda3e632742b8373ec961e6bf9b9e7a46631cf51b0f3c4101",
+      "55042fbc13f6d28d7ab6f4ff5ae4855281ea4cd46b1acdfb5a9e9c481c02723e",
+      "9ae8e3f66868dcccd7f0aa2f0ac198249b6982fb046ad3e65a99a2ab51dafa3d",
+      "aed39fab8c559a39a7fdb468045e790f107fc3fcf756fc951753469f401b75ac",
+      "095deddc939f4d2b53aaedfe6e37080eb51c0c85d6a7e65b47c64c0870132322",
+      "3f4eeddc8032122a8b6c28633bff3f8eb5bd33fb44fb9ebc2e01faa89c24930c",
+      "26fa5f2d87db52da4e1e65a1b897a321aca91d8d67c79569bd43a1e1ff2cb9a2",
+      "51a5189f798a7049348695f520ba8a68701249a1efcd1ac77d77d5e823d44b2a",
+      "29c31be07d64fbc6215859a912b698eb6b5f9aa80d15532f6992cee744a8eebd",
+      "9676eb4a01c89bb9e7d28d529e0090d9e6f3080df39ceb95f4e9df7b3c022241",
+      "9eeb13e879ae7fd0bebf4dfff1eb977314ebbbee8b702d23dda94a98fd9a53b5"
+    ],
+    "conntrack": [
+      "2ffe734d321251d7b655e34dc9d9b6d99cd143a204f854c4127e6ae12f6330fb"
+    ],
+    "missing_conntrack": [],
+    "over_limit": 0,
+    "site": {
+      "node": "sandbox-net-lab-8f749565-worker",
+      "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+      "interface_netns": 4026534068,
+      "interface": {
+        "name": "eth0",
+        "ifindex": 2,
+        "type": "veth",
+        "mtu": 1500,
+        "parent_ifindex": 13
+      },
+      "routes": [
+        {
+          "ifindex": 2,
+          "gateway": "10.244.1.1",
+          "source": "10.244.1.12"
+        }
+      ]
+    },
+    "stats": {
+      "decode_errors": 0,
+      "flush_completed": true,
+      "helper_output_failures": 0,
+      "output_errors": 0,
+      "output_events": 11,
+      "perf_lost_samples": 0,
+      "read_errors": 0,
+      "selected": 11,
+      "short_headers": 0,
+      "skipped_fragments": 0,
+      "unsupported_ipv6": 0
+    },
+    "conntrack_over_limit": 0
+  },
+  "deleted_live_request": {
+    "exit_code": 1,
+    "error": "RuntimeError: expected one current Pod for this run; use query for historical evidence"
+  },
+  "historical_packet_ids": [
+    "ac916eb0f2ef5a3dda3e632742b8373ec961e6bf9b9e7a46631cf51b0f3c4101",
+    "55042fbc13f6d28d7ab6f4ff5ae4855281ea4cd46b1acdfb5a9e9c481c02723e",
+    "9ae8e3f66868dcccd7f0aa2f0ac198249b6982fb046ad3e65a99a2ab51dafa3d",
+    "aed39fab8c559a39a7fdb468045e790f107fc3fcf756fc951753469f401b75ac",
+    "095deddc939f4d2b53aaedfe6e37080eb51c0c85d6a7e65b47c64c0870132322",
+    "3f4eeddc8032122a8b6c28633bff3f8eb5bd33fb44fb9ebc2e01faa89c24930c",
+    "26fa5f2d87db52da4e1e65a1b897a321aca91d8d67c79569bd43a1e1ff2cb9a2",
+    "51a5189f798a7049348695f520ba8a68701249a1efcd1ac77d77d5e823d44b2a",
+    "29c31be07d64fbc6215859a912b698eb6b5f9aa80d15532f6992cee744a8eebd",
+    "9676eb4a01c89bb9e7d28d529e0090d9e6f3080df39ceb95f4e9df7b3c022241",
+    "9eeb13e879ae7fd0bebf4dfff1eb977314ebbbee8b702d23dda94a98fd9a53b5"
+  ]
+}

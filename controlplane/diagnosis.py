@@ -118,7 +118,7 @@ def counter_status(value):
     return losses, unknown
 
 
-def diagnose(events, quality):
+def diagnose(events, quality, nat_paths=()):
     facts, grouped, missing = [], defaultdict(list), []
     if not quality["metadata_coverage"] or any(
         c["status"] != "complete" for c in quality["metadata_coverage"]
@@ -126,6 +126,8 @@ def diagnose(events, quality):
         missing.append("metadata_window_incomplete")
     if not quality["collector_samples"]:
         missing.append("collector_quality_unavailable")
+    if not quality["collector_coverage"] or any(c["status"] != "complete" for c in quality["collector_coverage"]):
+        missing.append("collector_window_incomplete")
     statuses = [counter_status(s["stats"]) for s in quality["collector_samples"]]
     if any(loss for loss, _ in statuses):
         missing.append("collector_loss_observed")
@@ -135,6 +137,9 @@ def diagnose(events, quality):
         missing.append("query_truncated")
     if quality["unassigned"]:
         missing.append("identity_unresolved")
+    for status in ("incomplete", "ambiguous"):
+        if any(path["status"] == status for path in nat_paths):
+            missing.append("nat_path_" + status)
     if not events:
         missing.append("no_assigned_events")
 

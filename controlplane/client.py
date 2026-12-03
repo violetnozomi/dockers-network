@@ -47,7 +47,11 @@ class Client:
         except ValueError:
             return False
 
-    def request(self, method, path, data=None):
+    def request(self, method, path, data=None, *, timeout=None):
+        if timeout is not None:
+            self.conn.timeout = timeout
+            if self.conn.sock is not None:
+                self.conn.sock.settimeout(timeout)
         headers = {"Accept": "application/json"}
         body = None
         if data is not None:

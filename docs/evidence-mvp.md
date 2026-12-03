@@ -35,9 +35,9 @@ curl --fail --silent --cacert "$SANDBOX_NET_CA" \
 | POST /v1/coverage | source 为 kubernetes/watch，namespace 为监视范围（全局用 *），status 为 ready 或 gap，observed_at 为观察时间，reason 可选。即使状态持续为 ready，也需按监视频率提交心跳。 |
 | GET /v1/tasks | tasks 列出观测活动与查询时间相交的 run_id、first_seen、last_seen。 |
 | GET /v1/tasks/{run_id}/timeline | events 提供 event_id、raw 和 attribution，unassigned 列出在相关端点发现但归属不确定的事件。pods 提供含 UID、容器 ID、action、valid_from 和 valid_until 的历史。 |
-| GET /v1/tasks/{run_id}/connections | connections 列出节点、boot ID、连接标识、端点、具体状态和证据 ID。sampled_paths 提供有限的接口观测点。 |
-| GET /v1/tasks/{run_id}/quality | quality 含各级身份数量、metadata_coverage 的窗口缺口、collector_samples 的原始计数、跨时钟误差界限和未归属事件。 |
-| GET /v1/tasks/{run_id}/diagnosis | facts、candidates、checks、missing_evidence、unverified_causes、quality、connections、sampled_paths 共同给出当前结论及依据。 |
+| GET /v1/tasks/{run_id}/connections | connections 列出节点、boot ID、连接标识、端点、具体状态和证据 ID。sampled_paths 提供有限的接口观测点。nat_paths 给出连接跟踪快照与转换前后报文的候选关系。 |
+| GET /v1/tasks/{run_id}/quality | quality 含各级身份数量、metadata_coverage 的窗口缺口、collector_samples 的原始计数、collector_coverage 的节点与启动实例区间覆盖、跨时钟误差界限和未归属事件。 |
+| GET /v1/tasks/{run_id}/diagnosis | facts、candidates、checks、missing_evidence、unverified_causes、quality、connections、sampled_paths、nat_paths 共同给出当前结论及依据。 |
 | GET /healthz | 返回服务存活状态。 |
 
 所有任务读取接口允许 start、end、limit。默认时间窗为最近 24 小时，一次查询至多 24 小时。limit 默认为 100，最大为 200。UTC 精度保留至纳秒；同一节点、同一启动实例内按 boot_timestamp_ns 恢复观察顺序。不同节点的先后受时钟校准影响。顶层 truncated 表示达到事件、快照、观测点、查询字节或质量记录上限，进一步查询时缩小时间范围。未知任务返回 404，已知任务的空窗口有正常的空结果和缺失证据说明。
@@ -87,3 +87,8 @@ python3 tests/controlplane/bench_evidence.py --trials 3 --writers 4 --events 200
 证据层 25 项测试覆盖乱序历史、同名重建与地址复用、节点和命名空间区分、CRI 绑定及冲突、时钟边界、监视缺口、跨节点 TC 签名、Conntrack 元组、旧库原位升级、保留边界上的冲突墓碑、实验队列收据、写入重试、查询裁剪与 HTTP 读写分权。连接拒绝用例另在主机回环接口上绑定一个未监听 TCP 端口，实际取得 ConnectionRefusedError，再核对 Pod 删除后的诊断记录。其余身份和节点样本使用合成输入。[证据层测试](../tests/controlplane/test_evidence.py)
 
 2026-12-02 UTC 在 Linux 7.0.0-38、Python 3.13.12、SQLite 3.51.1 上运行三轮本机回环 HTTP 实验。每轮用四个客户端同时写入 200 条不同的合成任务事件，再原样重放 200 条。每轮最终均保留 200 行。新写入吞吐为 742–817 请求/秒，重复投递为 2240–2462 请求/秒；两阶段服务器 CPU 时间分别为 0.157–0.173 秒和 0.132–0.140 秒，进程峰值常驻内存为 19.8–20.2 MiB。以上范围限此主机的小批量明文 HTTP 与新建数据库；TLS、集群存储、探针开销需要分别测量。[原始三轮数据](results/mvp/evidence-wal-benchmark.json) · [基准脚本](../tests/controlplane/bench_evidence.py)
+
+
+`nat_paths[].matches` 按方向列出 TCP 序号、确认号、标志及数据长度。`original_side_ids` 和 `translated_side_ids` 引用 `points` 里的真实接口记录。`snapshot_id` 可在同一任务时间线查到原始 original/reply 元组。快照时间半径为 5 秒加节点时钟误差，配对误差为两倍节点误差、最少 1 毫秒。所有查找均裁剪到任务窗口。内核快照只描述该次 GET 所见的映射，`candidate` 表示找到可核对的报文。`ambiguous` 列出冲突或截断等原因，`incomplete` 表示缺少配对。各接口的多次观测和重传不会被折算成唯一的包数。[地址转换查询实录](results/release/dnat/task-query.json)
+
+`collector_coverage[].covered_ns` 计算记录区间并集与查询窗口的交集。每个节点、启动实例独立给出 `complete`、`partial` 或 `unknown`，并列出最多 16 个缺口。覆盖状态说明采集会话的时间范围，丢失和未确认计数另列。只有时点心跳、时钟冲突或仅局部覆盖时，规则在缺失证据中给出 `collector_window_incomplete`。[实际窗口对照](results/release/quality-window.json)

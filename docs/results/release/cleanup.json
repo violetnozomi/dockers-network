@@ -1,0 +1,20 @@
+{
+  "clusters": [
+    {
+      "cluster": "sandbox-net-lab-74f46bd6",
+      "remaining_nodes": [],
+      "remaining_network": false,
+      "remaining_private_node_storage": false,
+      "remaining_credentials": []
+    },
+    {
+      "cluster": "sandbox-net-lab-8f749565",
+      "remaining_nodes": [],
+      "remaining_network": false,
+      "remaining_private_node_storage": false,
+      "remaining_credentials": []
+    }
+  ],
+  "remaining_observer_helpers": [],
+  "temporary_model_stopped": true
+}

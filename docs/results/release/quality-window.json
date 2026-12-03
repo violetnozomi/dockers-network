@@ -1,0 +1,214 @@
+{
+  "run_id": "run-5186d0ea192347f185865cce4445fe3d",
+  "resident_tcp_counts": {
+    "80": 0,
+    "443": 52,
+    "8080": 2443,
+    "18080": 46,
+    "18081": 2,
+    "8443": 0
+  },
+  "before_stop": {
+    "api_version": "v1",
+    "window": {
+      "start": "2026-12-03T05:59:49.141652000Z",
+      "end": "2026-12-03T06:00:00.012649000Z"
+    },
+    "run_id": "run-5186d0ea192347f185865cce4445fe3d",
+    "truncated": false,
+    "quality": {
+      "identity_counts": {
+        "binding_record": 1,
+        "task_reported": 3,
+        "confirmed": 4,
+        "ip_time_candidate": 12
+      },
+      "metadata_coverage": [
+        {
+          "namespace": "sandbox-net-task-8f749565",
+          "source": "kubernetes/watch",
+          "status": "complete",
+          "ready_ns": 10870997000,
+          "gaps": [],
+          "truncated": false
+        }
+      ],
+      "collector_samples": [],
+      "collector_coverage": [
+        {
+          "node": "sandbox-net-lab-8f749565-worker",
+          "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+          "status": "unknown",
+          "covered_ns": 0,
+          "gaps": [
+            {
+              "start": "2026-12-03T05:59:49.141652000Z",
+              "end": "2026-12-03T06:00:00.012649000Z"
+            }
+          ],
+          "clock_disagreement": false,
+          "truncated": false
+        }
+      ],
+      "clock_uncertainty_ns": 1000000000,
+      "watch_ttl_ns": 90000000000,
+      "truncated": false,
+      "unassigned": []
+    }
+  },
+  "after_stop": {
+    "api_version": "v1",
+    "window": {
+      "start": "2026-12-03T05:59:49.141652000Z",
+      "end": "2026-12-03T06:00:00.012649000Z"
+    },
+    "run_id": "run-5186d0ea192347f185865cce4445fe3d",
+    "truncated": false,
+    "quality": {
+      "identity_counts": {
+        "binding_record": 1,
+        "task_reported": 3,
+        "confirmed": 4,
+        "ip_time_candidate": 12
+      },
+      "metadata_coverage": [
+        {
+          "namespace": "sandbox-net-task-8f749565",
+          "source": "kubernetes/watch",
+          "status": "complete",
+          "ready_ns": 10870997000,
+          "gaps": [],
+          "truncated": false
+        }
+      ],
+      "collector_samples": [
+        {
+          "event_id": "067ce692-423b-45fe-a52d-fb6447150d59",
+          "source": "node/shipper",
+          "node": "sandbox-net-lab-8f749565-worker",
+          "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+          "timestamp": "2026-12-03T06:00:59.393941+00:00",
+          "scope": "node_boot",
+          "stats": {
+            "collector": {
+              "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+              "by_source": {
+                "sock/inet_sock_set_state": {
+                  "decode_errors": 0,
+                  "field_read_failures": 0,
+                  "flush_completed": true,
+                  "helper_output_failures": 0,
+                  "identity_read_failures": 0,
+                  "output_errors": 0,
+                  "output_events": 44503,
+                  "perf_lost_samples": 0,
+                  "queue_drops": 0,
+                  "read_errors": 0,
+                  "read_samples": 44503
+                },
+                "tcp/tcp_retransmit_skb": {
+                  "decode_errors": 0,
+                  "field_read_failures": 0,
+                  "flush_completed": true,
+                  "helper_output_failures": 0,
+                  "identity_read_failures": 0,
+                  "output_errors": 0,
+                  "output_events": 886,
+                  "perf_lost_samples": 0,
+                  "queue_drops": 0,
+                  "read_errors": 0,
+                  "read_samples": 886
+                }
+              },
+              "collector_session": "43235dbf-4795-4e97-9b02-d16237aa5393",
+              "decode_errors": 0,
+              "ended_at": "2026-12-03T06:00:59.081969065Z",
+              "field_read_failures": 0,
+              "helper_output_failures": 0,
+              "node": "sandbox-net-lab-8f749565-worker",
+              "output_errors": 0,
+              "output_events": 45389,
+              "perf_lost_samples": 0,
+              "queue_drops": 0,
+              "read_samples": 45389,
+              "started_at": "2026-12-03T05:59:02.90739023Z",
+              "tracker": {
+                "capacity": 8192,
+                "expired_at_stop": 0,
+                "expired_on_access": 0,
+                "handshakes_pending_at_stop": 1,
+                "map_write_failures": 0,
+                "replaced_at_new_open": 0,
+                "resident_at_stop": 22,
+                "state_discontinuities": 0,
+                "ttl_ns": 86400000000000
+              }
+            },
+            "ports": [
+              80,
+              443,
+              8080,
+              18080,
+              18081
+            ],
+            "status": "final",
+            "transport": {
+              "acknowledged": 2543,
+              "filtered": 42844,
+              "quality_heartbeats": 7,
+              "quality_unconfirmed": 1,
+              "retries": 6,
+              "selected": 2545,
+              "unconfirmed": 2
+            }
+          },
+          "interval": {
+            "start": "2026-12-03T05:59:02.90739023Z",
+            "end": "2026-12-03T06:00:59.081969065Z"
+          }
+        }
+      ],
+      "collector_coverage": [
+        {
+          "node": "sandbox-net-lab-8f749565-worker",
+          "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+          "status": "complete",
+          "covered_ns": 10870997000,
+          "gaps": [],
+          "clock_disagreement": false,
+          "truncated": false
+        }
+      ],
+      "clock_uncertainty_ns": 1000000000,
+      "watch_ttl_ns": 90000000000,
+      "truncated": false,
+      "unassigned": []
+    }
+  },
+  "extended_window": {
+    "start": "2026-12-03T05:59:00.907390230Z",
+    "end": "2026-12-03T05:59:54.577150500Z"
+  },
+  "extended_coverage": [
+    {
+      "node": "sandbox-net-lab-8f749565-worker",
+      "boot_id": "3b1ecc20-a739-4476-a3f5-665d99917ba4",
+      "status": "partial",
+      "covered_ns": 51669760270,
+      "gaps": [
+        {
+          "start": "2026-12-03T05:59:00.907390230Z",
+          "end": "2026-12-03T05:59:02.907390230Z"
+        }
+      ],
+      "clock_disagreement": false,
+      "truncated": false
+    }
+  ],
+  "missing_evidence": [
+    "metadata_window_incomplete",
+    "collector_window_incomplete",
+    "collector_loss_observed",
+    "collector_counters_incomplete"
+  ]
+}
